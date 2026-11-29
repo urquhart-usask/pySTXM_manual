@@ -51,6 +51,18 @@ The second line fixes the last commit only, and only before it has been pushed.
 - Equations: `$$` on its own line above and below; TeX symbols (`\lambda`, `\Delta`, `\mu`), not Unicode; units upright with a thin space (`25\,\mathrm{nm}`); number written as `\qquad (n)`, not `\tag{n}`, which MacDown lays out badly. Figures go in `docs/media/`.
 - Symbols with subscripts in the text use `<sub>`: `Z<sub>ZP</sub>`, `E<sub>cal</sub>`. Do not write `Z_ZP`: some editors (MacDown, for example) read a pair of underscores as italics and hide them.
 - Code names, motor names, file names and paths go in backticks: `DNM_COARSE_Z`, `focus_scan.py`.
+- Warnings and notes go in a box that shows as an orange callout on the website and PDF and as a bold title plus text on GitHub and in MacDown:
+
+  ```
+  <div class="admonition warning" markdown>
+  <p class="admonition-title"><mark><strong>NOTE – title</strong></mark></p>
+
+  Text of the note.
+
+  </div>
+  ```
+
+  Use `note` instead of `warning` for a blue box.
 - Leave a blank line before a list and before a table, or MkDocs runs them into the paragraph above.
 
 ## Check before submitting

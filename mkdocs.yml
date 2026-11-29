@@ -33,6 +33,8 @@ plugins:
       add_print_site_banner: false
 
 markdown_extensions:
+  - admonition
+  - md_in_html        # markdown inside <div class="admonition …" markdown> boxes
   - tables
   - footnotes
   - attr_list

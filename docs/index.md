@@ -2,7 +2,7 @@
 
 Version 0.7<!-- build-info -->
 
-**Acknowledgements.** This guide builds on the work of many people. Jian Wang wrote the CLS ambient STXM and ptychography short operation manual [1]. The 2011 SM beamline staff and beam team leaders, Chithra Karunakaran, Jian Wang, Uday Lanke, Yingshen Lu, James Dynes, Adam Hitchcock, Stephen Urquhart and others, documented the earlier STXM_Control operation that this guide replaces in the 10ID-1 SM beamline manual [2]. Russ Berg wrote pySTXM [3–6] and its documentation [7]. The microscope, its software and the practice described here are also the work of many others, including CLS beamline and controls staff, past and present, and the users who have run, tested and improved the instrument; any omission from this list is unintended.
+**Acknowledgements.** This guide builds on the work of many people. Jian Wang wrote the CLS ambient STXM and ptychography short operation manual [1]. The 2011 SM beamline staff and beam team leaders, Chithra Karunakaran, Jian Wang, Uday Lanke, Yingshen Lu, James Dynes, Adam Hitchcock, Stephen Urquhart and others, documented the earlier STXM_Control operation that this guide replaces in the 10ID-1 SM beamline manual [2]. Russ Berg wrote pySTXM [3–6] and its documentation [7]. The microscope, its software and the practice described here are also the work of many others, including CLS beamline and controls staff, past and present, and the users who have run, tested and improved the instrument.
 
 **Copyright and licence.** © 2026 Stephen Urquhart. This guide is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): you may share and adapt it for any purpose, provided you give credit and indicate changes. The licence covers this guide's own text and figures; the sources acknowledged above remain the work of their authors. Corrections and additions are welcome from anyone: see [how to contribute](https://github.com/urquhart-usask/pySTXM_manual/blob/main/CONTRIBUTING.md).
 
@@ -54,7 +54,10 @@ It has three parts and three appendices:
 
 The guide complements the CLS short operating manual (2026-06-08) [1], which lists the operating sequence, and replaces the `STXM_Control` content from the 2011 SM beamline manual [2]. The formulas come from the pySTXM source code [3–6] and are checked against scans recorded on 2026-11-04 (session SM-261104) [9].
 
-**NOTE - THIS GUIDE MAY CONTAIN ERRORS. YOU ARE RESPONSIBLE FOR ITS USE AND ABUSE**
+<div class="admonition warning" markdown>
+<p class="admonition-title"><mark><strong>NOTE – THIS GUIDE MAY CONTAIN ERRORS. EACH USER IS RESPONSIBLE FOR THEIR OWN USE AND ABUSE</strong></mark></p>
+
+</div>
 
 
 # <a id="part-a"></a>Part A. Microscope Coordinate systems
@@ -140,7 +143,12 @@ Figure 3. Scan raster and frame numbering. Frame 0 is at the lowest x and the lo
 
 **Frame numbering.** Frames are numbered from 0 and fill one line before starting the next. With N points per line, frame k is in row k ÷ N, rounded down (k div N), and in the column given by the remainder (k mod N); rows and columns are also counted from 0. For example, with 30 points per line, frame 65 is in row 2, column 5. A multi-page TIFF set is one sequence: all pages of `_1_1.tif`, then all pages of `_2_1.tif`. The `bg` file holds dark frames, taken with the shutter closed.
 
-**NOTE - POSSIBLE ERROR:** **last frame of each line.** The last frame of a line MIGHT mix the pattern at the end of that line with the pattern at the start of the next, so it does not match its nominal position. To check, compare it with the frame before it and with the first frame of the next line, by total intensity and by a least-squares fit of the last frame as a mix of the two; this works only where those two frames differ clearly. In session SM-261104, one of two scans with the same grid and dwell had this error (about 75% line start) and the other did not [9]. If the frame is mixed, drop it; the other frames may then be one step off in x, which shifts the image by one step and changes nothing else. The cause is not known. The scan code sends an extra trigger at each row change, yet both scans had one frame per point. Counting the camera triggers in a short test scan, and repeating it with a different dwell, would show whether the row-change timing is the cause.
+<div class="admonition warning" markdown>
+<p class="admonition-title"><mark><strong>NOTE – Possible error: last frame of each line</strong></mark></p>
+
+The last frame of a line MIGHT mix the pattern at the end of that line with the pattern at the start of the next, so it does not match its nominal position. To check, compare it with the frame before it and with the first frame of the next line, by total intensity and by a least-squares fit of the last frame as a mix of the two; this works only where those two frames differ clearly. In session SM-261104, one of two scans with the same grid and dwell had this error (about 75% line start) and the other did not [9]. If the frame is mixed, drop it; the other frames may then be one step off in x, which shifts the image by one step and changes nothing else. The cause is not known. The scan code sends an extra trigger at each row change, yet both scans had one frame per point. Counting the camera triggers in a short test scan, and repeating it with a different dwell, would show whether the row-change timing is the cause.
+
+</div>
 
 ## <a id="a5"></a>A5. Camera orientation
 
@@ -162,7 +170,12 @@ Table 4. Camera frame axes, looking downstream. E1–E5 refer to the entries in 
 
 Figure 4. One camera frame (a) as stored, row 0 at the top; (b) looking downstream: rows and columns swapped, then turned 180°. +qx and +qy are the far-field directions along stage x and y. The black square is stored pixel (0, 0); the ring is the zone plate cone.
 
-**NOTE - these camera axes are not validated.** We're confident that the camera rows follow stage x and camera columns follow stage y. However, any mirroring or rotation needs to eb clarified. Appendix E reviews the evidence from one scale - perhaps explicitly from the camera mounting. **Why is this important** (Figure 5) - any scan or camera flip for processing should be physically defined, not managed by arbirary manipulation.
+<div class="admonition warning" markdown>
+<p class="admonition-title"><mark><strong>NOTE – These camera axes are not validated</strong></mark></p>
+
+We're confident that the camera rows follow stage x and camera columns follow stage y. However, any mirroring or rotation needs to eb clarified. Appendix E reviews the evidence from one scale - perhaps explicitly from the camera mounting. **Why is this important** (Figure 5) - any scan or camera flip for processing should be physically defined, not managed by arbirary manipulation.
+
+</div>
 
 **Scan and camera together.** A reconstruction places each camera frame at its scan position (section A4), so the scan and the camera must be described in the same frame of reference: the sample, looking downstream (Figure 5). Each edge of the sample scatters light into a streak at right angles to the edge, so the streaks in neighbouring frames link the camera axes to the stage axes. Appendix F shows what a reconstruction gives when the two do not agree (Figure F2).
 
@@ -170,7 +183,12 @@ Figure 4. One camera frame (a) as stored, row 0 at the top; (b) looking downstre
 
 Figure 5. Scan positions and camera frames, both looking downstream. (a) Probe positions in scan order (as in Figure 3); k (here 4) and the next position, k + 1, are marked. (b) The camera frames at k and k + 1, as stored and looking downstream (Figure 4b). Each edge of the object gives a streak at right angles to it.
 
-**Confirming the orientation.** Table 4 rests on reconstructions of one scan (Appendix E). The camera mounting and a shadow test with the stage, described at the end of Appendix E, would confirm it without a reconstruction.
+<div class="admonition warning" markdown>
+<p class="admonition-title"><mark><strong>NOTE – Confirming the orientation</strong></mark></p>
+
+Table 4 rests on reconstructions of one scan (Appendix E). The camera mounting and a shadow test with the stage, described at the end of Appendix E, would confirm it without a reconstruction.
+
+</div>
 
 **Converting pixels to q.** A pixel n<sub>r</sub> rows and n<sub>c</sub> columns from the centre of the pattern is at q<sub>x</sub> = 2π n<sub>r</sub> p / (λ d) and q<sub>y</sub> = 2π n<sub>c</sub> p / (λ d), so |q| = 2π p √(n<sub>r</sub>² + n<sub>c</sub>²) / (λ d) (small angles; rows follow x, Table 4). Here p = 11 µm and d is the sample-to-camera distance. A crop of N × N pixels gives a reconstructed image with pixels of λ d / (N p). This pixel size is not the resolution, which depends on how far out in q the patterns carry signal. For example, at 500 eV (λ = 2.480 nm) with d = 130 mm, one camera pixel is 0.214 rad/µm, and a 1280-pixel crop gives reconstructed pixels of 22.9 nm.
 
@@ -312,27 +330,35 @@ When defocus is not requested, Δz = 0 and this equation reduces to Eq. (9). pyS
 
 # <a id="part-b"></a>Part B. Operating guide
 
+<div class="admonition warning" markdown>
+<p class="admonition-title"><mark><strong>NOTE – Use with caution</strong></mark></p>
+
+This guide has been adapted from a number of courses and may not reflect best operating procedures for the ambient STXM with the pySTXM software. Use with caution!
+
+</div>
+
+
 ## <a id="b1"></a>B1. Start-of-shift checks
 
 1. Check that the zone plate and OSA settings in pySTXM (A1, D, CsD, Δr, d<sub>OSA</sub>) match the hardware.
 2. Tick “FL change with energy”, so that the zone plate follows the energy.
 3. Set the defocus spot size to 0, ΔA0 to 0 and, unless you are doing tomography, z<sub>adj</sub> to 0.
 4. Set Detector X to 0 for STXM imaging.
-5. Calibrate the zone plate z axis (section B2).
-6. Start a record sheet (section B7).
+5. [If needed] Calibrate the zone plate z axis (section B2).
+6. Make a logbook record of the important variables not captured and/or stored by the pySTXM software and/or HFD5 files(see section B7).
 
 ## <a id="b2"></a>B2. Calibrate the zone plate z axis
 
-The OSA focus scan sets the zone plate Z relative to the OSA plane. With the OSA in the first-order focus, the zone plate is one focal length upstream of it, so pySTXM labels that motor position −FL [4]. Appendices D1 and D2 explain what the calibration does and how to check A1.
+An OSA focus scan sets the zone plate Z position relative to the OSA plane. With the OSA in the first-order focus, the zone plate is one focal length upstream of it, so pySTXM labels that motor position −FL [4]. Appendices D1 and D2 explain what the calibration does and how to check A1.
 
 **When to calibrate.** At the start of each shift (2011 manual [2]), and after any of these: a zone plate or OSA exchange, anything that may have moved the OSA along z, a zone plate motor homing or power loss, or a focus that no longer appears near the expected Coarse Z.
 
 **Steps. [To be updated based on actual microscope flow]**
 
-1. Choose a calibration energy E<sub>cal</sub> within your working energy range, and set the beamline to it.
+1. Choose a calibration energy E<sub>cal</sub> within your working energy range, and set the beamline to this energy.
 2. Run an OSA scan and centre the pinhole in X and Y.
-3. Run an OSA focus scan. pySTXM is in OSA-focus mode, so it steps the zone plate around Z<sub>ZP</sub> = −FL(E<sub>cal</sub>) while scanning the OSA edge.
-4. Place the cursor at the sharpest edge and press Set Focus (not Set Focus to Cursor, section B4). The zone plate moves there, the motor position is redefined as −FL(E<sub>cal</sub>), and the OSA X, Y are re-zeroed.
+3. Run an OSA focus scan. This puts the pySTXM is in OSA-focus mode, so it steps the zone plate in z around Z<sub>ZP</sub> = −FL(E<sub>cal</sub>) while scanning the focused OSA edge.
+4. Place the cursor at the sharpest edge and press Set Focus (NOTE: not Set Focus to Cursor, section B4). The zone plate motor position is redefined as −FL(E<sub>cal</sub>), and the OSA X, Y are re-zeroed.
 5. Return to sample-focus mode. The zone plate moves downstream by A0 + ΔA0, placing the focus that distance beyond the OSA.
 
 **Record** the date, E<sub>cal</sub>, OSA diameter, the A1 in use and the zone plate offset applied by Set Focus. None of these is written to the HDF5 file.
@@ -344,30 +370,30 @@ Choose A0 as about 80–90% of A0max (Eq. 5) at the lowest energy you will use. 
 **Steps.**
 
 1. Find the lowest energy E<sub>min</sub> of the measurement, including the first point of any stack.
-2. Compute A0max(E<sub>min</sub>) = d<sub>OSA</sub> × A1 × E<sub>min</sub> / D, or set the energy to E<sub>min</sub> and read it in pySTXM Preferences.
+2. Set the energy to E<sub>min</sub> and read A0max in pySTXM Preferences; pySTXM shows A0max for the current energy only. Or calculate it without changing energy: A0max(E<sub>min</sub>) = d<sub>OSA</sub> × A1 × E<sub>min</sub> / D (Eq. 5).
 3. Set A0 to 0.80–0.90 × A0max(E<sub>min</sub>) in Preferences. Setting A0 also resets ΔA0 to 0, and the zone plate moves by the difference.
 4. Check that the zone plate-to-OSA gap at E<sub>min</sub>, FL − A0 − ΔA0, is safe. Ask beamline staff for the minimum gap; this guide does not give one.
-5. Refocus the sample (section B4). If nothing else changed, Coarse Z must move by the same amount as A0, because Coarse Z − A0 is fixed for a given mount.
+5. Focus the sample (section B4), using Set Focus to Cursor so that A0 keeps the value just chosen. If the sample was already in focus before A0 was changed, expect Coarse Z to move by the same amount as A0, because Coarse Z − A0 is fixed for a given mount.
 
 ## <a id="b4"></a>B4. Focus the sample
 
 A sample focus scan measures how far the sample is from the focal plane; the three Set buttons (Table 7) then remove that offset by moving either the sample or the focus.
 
-**Table 7.** The three focus buttons after a sample focus scan. δ is the focus offset (Appendix D4).
+**Table 7.** The three focus buttons after a sample focus scan. δ is the focus offset found by the scan (Appendix D4).
 
-| Button | What moves | What changes | Result |
-|---|---|---|---|
-| Set Focus to Cursor | Sample: Coarse Z moves by −δ; zone plate returns to its calculated position | Nothing in the settings | The sample moves onto the focal plane; A0 keeps its value and meaning |
-| Set A0 to Cursor | Zone plate only | A0 ← A0 + δ; ΔA0 ← 0 | The focal plane moves onto the sample |
-| Set Delta A0 to Cursor | Zone plate only | ΔA0 ← δ | The focal plane moves onto the sample; A0 is untouched |
+| Button | Use when | What moves | Settings changed | Result |
+|---|---|---|---|---|
+| Set Focus to Cursor | A0 is already where you want it (section B3) | The sample: Coarse Z moves by −δ. The zone plate returns to its calculated position | None; A0 and ΔA0 keep their values | The sample moves onto the focal plane, so it ends up at the chosen working distance A0 from the OSA |
+| Set A0 to Cursor | Small corrections, or you want a new A0 | The zone plate only; the sample stays put | A0 ← A0 + δ; ΔA0 ← 0 | The focal plane moves onto the sample; A0 becomes the sample's actual distance from the OSA |
+| Set Delta A0 to Cursor | Temporary or local corrections, such as a thicker or tilted region or slow drift | The zone plate only; the sample stays put | ΔA0 ← δ; A0 unchanged | The focal plane moves onto the sample; the correction is held in ΔA0 until A0 is next set |
 
 Set Focus to Cursor always leaves the sample in focus. Set A0 and Set Delta A0 do so only if ΔA0 was zero beforehand, so reset ΔA0 (button on the focus scan tab) before the focus scan [3, 5].
 
-**Which to use.**
+**Cautions.**
 
-- **Set Focus to Cursor** when A0 is already where you want it (section B3). It keeps A0, so the sample ends up at the working distance you chose. It moves the sample by −δ: if δ is positive, the sample moves towards the OSA, so check the clearance first. Coarse Z is a coarse stage, so the move may shift the field of view slightly; re-centre afterwards.
-- **Set A0 to Cursor** for small corrections, or when you deliberately want a new A0. Only the zone plate moves, so the field of view stays put. A large positive correction can push A0 past A0max and bring the zone plate closer to the OSA.
-- **Set Delta A0 to Cursor** for temporary or local corrections, such as a thicker or tilted region or slow drift. It keeps the baseline A0 intact and is cleared whenever A0 is set. It is not recorded, so it cannot be separated from A0 afterwards.
+- **Set Focus to Cursor** moves the sample by −δ: if δ is positive, the sample moves towards the OSA, so check the clearance first. Coarse Z is a coarse stage, so the move may shift the field of view slightly; re-centre afterwards.
+- **Set A0 to Cursor** keeps the field of view, because only the zone plate moves. A large positive correction can push A0 past A0max and bring the zone plate closer to the OSA.
+- **Set Delta A0 to Cursor** is cleared whenever A0 is set. It is not recorded, so it cannot be separated from A0 afterwards.
 
 **Steps.**
 
