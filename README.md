@@ -1,10 +1,12 @@
 # Guide to pySTXM on the CLS SM Ambient STXM
 
-**[⬇ Download the guide (PDF, latest release)](https://github.com/urquhart-usask/pySTXM_manual/releases/latest/download/pySTXM-guide.pdf)** · [All releases](https://github.com/urquhart-usask/pySTXM_manual/releases)
+**[🌐 Read the guide online](https://urquhart-usask.github.io/pySTXM_manual/)** · **[⬇ Download the guide (PDF, latest release)](https://github.com/urquhart-usask/pySTXM_manual/releases/latest/download/pySTXM-guide.pdf)** · [All releases](https://github.com/urquhart-usask/pySTXM_manual/releases)
 
 A guide for experienced STXM operators who use pySTXM on the ambient STXM at the Canadian Light Source SM beamline (10ID-1). It covers the coordinate systems of the microscope, scan and detectors (Part A), an operating guide (Part B), and recommended changes to pySTXM (Part C).
 
 ## Read it
+
+**Read it online.** The current guide is at <https://urquhart-usask.github.io/pySTXM_manual/>, rebuilt automatically whenever the text changes. Nothing needs to be installed.
 
 **Download the PDF.** Use the download link at the top of this page for the latest release. Earlier versions are under **Releases** on the right of the repository page, as `pySTXM-guide-<version>.pdf`. Nothing needs to be installed.
 
