@@ -1,6 +1,6 @@
 # Guide to pySTXM on the CLS SM Ambient STXM
 
-V0.6, November 26, 2026
+V0.6, November 28, 2026
 
 ## 1. Scope and conventions
 
@@ -12,26 +12,31 @@ It has three parts:
 - **Part B** is an operating guide.
 - **Part C** recommends changes to pySTXM.
 
-The guide complements the CLS short operating manual (2026-06-08) [1], which lists the operating sequence, and replaces the STXM_Control content from the 2011 SM beamline manual [2]. The formulas come from the pySTXM source code [3–6] and are checked against scans recorded on 2026-11-04 (session SM-261104) [9].
+The guide complements the CLS short operating manual (2026-06-08) [1], which lists the operating sequence, and replaces the `STXM_Control` content from the 2011 SM beamline manual [2]. The formulas come from the pySTXM source code [3–6] and are checked against scans recorded on 2026-11-04 (session SM-261104) [9].
 
-# Part A. Coordinate systems
+# Part A. Microscope Coordinate systems
 
-**Conventions.** Views look downstream, along the beam, unless stated. z increases downstream. Distances are in µm and photon energies in eV unless stated. “Inferred” means worked out from data and not confirmed.
+**Conventions.** Views look downstream, along the beam, unless stated:
+
+-  The coordinate system follows the left hand rule, where z increases downstream. 
+-  Distances are in µm and photon energies in eV unless stated. 
+-  “Inferred” means worked out from data and not confirmed.
 
 ## 2. Microscope axes
 
-Table 1. Axes used in this guide. Figure 1 shows the directions.
+**Table 1**. Axes used in this guide. Figure 1 shows the directions.
 
 | Axis | Zero | Positive direction | Status |
 |---|---|---|---|
 | Zone plate z (`DNM_ZONEPLATE_Z`) | OSA plane, set by the OSA focus calibration | Downstream; the zone plate is at negative z | Confirmed [3, 4] |
-| Coarse Z (`DNM_COARSE_Z`) | Arbitrary | Downstream | Confirmed [5, 9] |
+| Coarse Z - sample position along z (`DNM_COARSE_Z`) | Arbitrary | Downstream | Confirmed [5, 9] |
 | Sample x (`DNM_SAMPLE_X`) | Set by the stage | Right, looking downstream | Confirmed [13] |
 | Sample y (`DNM_SAMPLE_Y`) | Set by the stage | Up | Confirmed [13] |
 | Scan column, scan row | First point of the scan | Column: +x. Row: +y | Confirmed [9, 11] |
-| Detector X (`DNM_DETECTOR_X`) | Point detector in the beam | Displacement in x; about −83000 µm for the camera | Confirmed [1, 9] |
+| Detector X (`DNM_DETECTOR_X`) | Selects which detector is in the beam | Displacement in x; about −83000 µm for the camera, 0 for the point detector | Confirmed [1, 9] |
+| Detector Z (`DNM_DETECTOR_Z`) | Not known | Moves the point detector along z, not the camera; direction and units not known | Exists in the data [9]; zero, direction and units to confirm |
 
-With +x right, +y up and +z downstream (into the page), the axes are left-handed.
+
 
 ![Figure 1. Axes of the microscope: side view, and sample X/Y looking downstream](media/image1.png)
 
@@ -39,9 +44,9 @@ Figure 1. Axes of the microscope: (a) side view, with the sample defocused for p
 
 ## 3. The z axis and the example configuration
 
-The OSA plane is the origin of the optical z axis: the zone plate sits at negative z and the sample at positive z. The OSA cannot move in z, so this origin is fixed; the zone plate z scale is set relative to it. The pySTXM documentation [7] uses the sample as the zero in its examples; this guide follows the zone plate motor.
+The OSA plane is the origin of the optical z axis: the zone plate sits at negative z and the sample sits at positive z. The OSA cannot move in z, so this origin is fixed; the zone plate z scale is set relative to it. The pySTXM documentation [7] uses the sample as the zero in its examples, but this guide follows the zone plate motor.
 
-Table 2. An example configuration: zone plate #5 and a 60 µm OSA at 410 eV. All examples in this guide use this zone plate and OSA. Where another energy is used, it is stated.
+Table 2. An example configuration: using zone plate #5 (as defined in November 2026) and with a 60 µm OSA at 410 eV. All examples in this guide use this zone plate and OSA. 
 
 | Quantity | Symbol and formula | Example value |
 |---|---|---|
@@ -50,11 +55,11 @@ Table 2. An example configuration: zone plate #5 and a 60 µm OSA at 410 eV. All
 | Outermost zone width | Δr | 25 nm |
 | Central stop diameter | CsD | 95 µm |
 | Focal-length constant | A1 | 4.85471 µm/eV |
-| OSA diameter | d_OSA | 60 µm |
+| OSA diameter | d<sub>OSA</sub> | 60 µm |
 | Focal length | FL = A1 × E | 1990.4 µm |
-| Largest usable A0 | A0max = d_OSA × FL / D | 497.6 µm |
-| A0 in session SM-261104 | 0.74 × A0max (0.80 × A0max at 380 eV) | 368.67 µm |
-| Zone plate-to-OSA distance | FL − A0 = −Z_ZP | 1621.8 µm |
+| Largest usable A0 | A0max = d<sub>OSA</sub> × FL / D | 497.6 µm |
+| Working A0 | 0.8–0.9 × A0max (section 11); here 0.88 × A0max | 440 µm |
+| Zone plate-to-OSA distance | FL − A0 = −Z<sub>ZP</sub> | 1550.4 µm |
 
 ![Figure 1. In-focus geometry of the example configuration along the beam](media/image2.png)
 
@@ -62,7 +67,7 @@ Figure 2. In-focus geometry of the example configuration along the beam
 
 When the microscope is in focus (Figure 2):
 
-- The zone plate sits upstream, at Z_ZP. The OSA focus calibration sets the Z_ZP scale (section 10). The focus lies FL downstream of the zone plate.
+- The zone plate sits upstream, at Z<sub>ZP</sub>. The OSA focus calibration sets the Z<sub>ZP</sub> scale (section 10). The focus lies FL downstream of the zone plate.
 - An in-focus sample sits at the focus, a distance A0 downstream of the OSA.
 
 The defocus geometry is described in section 8.
@@ -90,15 +95,15 @@ Table 3. Sample X/Y positioners in pySTXM.
 
 Figure 3. Scan raster and frame numbering. Frame 0 is at the lowest x and the lowest y.
 
-**How the scan runs.** A ptychography scan in session SM-261104 is a pySTXM sample image scan in point-by-point mode. The E-712 controller moves the fine stages through a stored waveform and triggers the camera directly: one trigger per point, plus one extra trigger at each row change [11]. The camera records in its own software (Mosaic) [13]. pySTXM rounds the X step to 1 nm: for example, a step of 0.2069 µm becomes 0.207 µm.
+**How the scan runs.** A ptychography scan is a pySTXM sample image scan in point-by-point mode. The E-712 controller moves the fine stages through a stored waveform and triggers the camera directly: one trigger per point, plus one extra trigger at each row change [11]. The camera records in its own software (Mosaic) [13]. pySTXM rounds the X step to 1 nm: for example, a step of 0.2069 µm becomes 0.207 µm.
 
-**Frame numbering.** With N points per line, frame k is at column k mod N and row k div N. A multi-page TIFF set is one sequence: all pages of `_1_1.tif`, then all pages of `_2_1.tif`. The `bg` file holds dark frames, taken with the shutter closed.
+**Frame numbering.** Frames are numbered from 0 and fill one line before starting the next. With N points per line, frame k is in row k ÷ N, rounded down (k div N), and in the column given by the remainder (k mod N); rows and columns are also counted from 0. For example, with 30 points per line, frame 65 is in row 2, column 5. A multi-page TIFF set is one sequence: all pages of `_1_1.tif`, then all pages of `_2_1.tif`. The `bg` file holds dark frames, taken with the shutter closed.
 
-**POSSIBLE ERROR:** **last frame of each line.** The last frame of a line can mix the pattern at the end of that line with the pattern at the start of the next, so it does not match its nominal position. To check, compare it with the frame before it and with the first frame of the next line, by total intensity and by a least-squares fit of the last frame as a mix of the two; this works only where those two frames differ clearly. In session SM-261104, one of two scans with the same grid and dwell had this error (about 75% line start) and the other did not [9]. If the frame is mixed, drop it; the other frames may then be one step off in x, which shifts the image by one step and changes nothing else. The cause is not known. The scan code sends an extra trigger at each row change, yet both scans had one frame per point. Counting the camera triggers in a short test scan, and repeating it with a different dwell, would show whether the row-change timing is the cause.
+**NOTE - POSSIBLE ERROR:** **last frame of each line.** The last frame of a line MIGHT mix the pattern at the end of that line with the pattern at the start of the next, so it does not match its nominal position. To check, compare it with the frame before it and with the first frame of the next line, by total intensity and by a least-squares fit of the last frame as a mix of the two; this works only where those two frames differ clearly. In session SM-261104, one of two scans with the same grid and dwell had this error (about 75% line start) and the other did not [9]. If the frame is mixed, drop it; the other frames may then be one step off in x, which shifts the image by one step and changes nothing else. The cause is not known. The scan code sends an extra trigger at each row change, yet both scans had one frame per point. Counting the camera triggers in a short test scan, and repeating it with a different dwell, would show whether the row-change timing is the cause.
 
 ## 6. Detectors
 
-**Detector in the beam.** Detector X = 0 (`DNM_DETECTOR_X`) puts the point detector in the beam for STXM imaging. About −83000 µm moves it out, so that the beam reaches the ptychography camera [1, 9]. `DNM_DETECTOR_Z` moves the point detector along the z axis, but not the camera.
+**Detector in the beam.** Detector X = 0 (`DNM_DETECTOR_X`) puts the point detector in the beam for STXM imaging. About −83000 µm moves it out, so that the beam reaches the ptychography camera [1, 9]. `DNM_DETECTOR_Z` moves the point detector along the z axis, but not the camera [9].
 
 **Camera.** The camera is a Tucsen Dhyana 95V2 with 2048 × 2048 pixels of 11 µm [8]. The TIFF files carry no metadata, and pySTXM does not flip or rotate the frames.
 
@@ -108,7 +113,12 @@ Figure 3. Scan raster and frame numbering. Frame 0 is at the lowest x and the lo
 
 Figure 4. One camera frame (a) as stored, (b) as seen looking downstream and (c) as input to PyNX. +qx and +qy are the far-field directions along the stage axes. The black square is raw pixel (0, 0), and the ring is the zone plate cone.
 
-**How certain this is.** Camera rows follow stage x and camera columns follow stage y; this is well established. Whether the image is mirrored is only weakly established, and whether it is also rotated by 180° rests on the expected sign of the phase shift in a SiN membrane. A camera tilt of a few degrees has not been tested. The evidence comes from one scan. Appendix B gives it, with tests at the microscope that would settle each point.
+![Figure 5. The scan positions and the camera orientation must agree](media/figure5-scan-camera.png)
+
+Figure 5. The scan positions and the camera orientation must be defined in the same frame. (a) Probe positions in scan order, looking downstream, over an asymmetric test object. (b) Camera frames at two neighbouring positions, as stored and after orientation for PyNX; each edge scatters into a streak perpendicular to it. (c) Outcomes: when only one of the two is wrong, overlapping patterns disagree and the fit is poor; a 180° rotation of the camera alone fits equally well but reverses the sign of the phase (Appendix B); when both are reversed on the same axis, the fit is expected to be good but the object mirrored (not yet tested). A good fit shows only that the scan and the camera agree with each other, not that either matches the sample.
+
+**NOTE - these camera axes are not validated.** We're confident that the camera rows follow stage x and camera columns follow stage y. However, any mirroring or rotation needs to eb clarified. Appendix B reviews the evidence from one scale - perhaps explicitly from the camera mounting. **Why is this important** (Figure 5) - any scan or camera flip for processing should be physically defined, not managed by arbirary manipulation.
+
 
 **From pixels to q.** A pixel n rows or columns from the centre is at q = 2π n p / (λ d), where p = 11 µm and d is the sample-to-camera distance. A crop of N pixels gives a reconstruction pixel of λ d / (N p). For example, at 500 eV with d = 130 mm, one camera pixel is 0.214 rad/µm, and a crop of 1280 pixels gives 22.9 nm.
 
@@ -136,7 +146,7 @@ Table 4. Inputs for reconstruction with pyPIE and PyNX (`pynx-ptycho-cxi` script
 
 ## 8. Optics and the zone plate equation
 
-**Diffraction orders (Figure 5).**
+**Diffraction orders (Figure 6).**
 
 - The STXM uses first-order diffracted light. Only the first-order cone fits through the OSA pinhole to the zone plate focus at FL.
 - Undiffracted (zero-order) light is blocked by the central stop and the OSA.
@@ -144,7 +154,7 @@ Table 4. Inputs for reconstruction with pyPIE and PyNX (`pynx-ptycho-cxi` script
 
 ![Figure 2. Zero, first and second diffraction orders and the OSA](media/image5.png)
 
-Figure 5. Zero, first and second diffraction orders and the OSA
+Figure 6. Zero, first and second diffraction orders and the OSA
 
 **Focal length.** The first-order focal length scales with photon energy:
 
@@ -196,19 +206,19 @@ That is 10 times the 0.83 µm depth of focus, so the geometric picture holds. Th
 
 $${s}_{\mathrm{hole}}=s \frac{\mathrm{CsD}}{D}=1 μm×\frac{95 μm}{240 μm}=0.40 μm \tag{8}$$
 
-In the example (Figure 6), the spot is a ring 1 µm across with a 0.40 µm hole. At the same scale, the 30 nm focused spot is a dot.
+In the example (Figure 7), the spot is a ring 1 µm across with a 0.40 µm hole. At the same scale, the 30 nm focused spot is a dot.
 
 ![Figure 3. A 1 µm defocused spot compared with the 30 nm focus](media/image6.png)
 
-Figure 6. A 1 µm defocused spot compared with the 30 nm focus (example configuration, 410 eV)
+Figure 7. A 1 µm defocused spot compared with the 30 nm focus (example configuration, 410 eV)
 
 pySTXM produces the defocus by moving only the zone plate, upstream by Δz; the OSA, the sample and the A0 setting are unchanged.
 
 ![Figure 4. In focus vs defocused: only the zone plate moves](media/image7.png)
 
-Figure 7. In focus vs defocused: only the zone plate moves
+Figure 8. In focus vs defocused: only the zone plate moves
 
-The focus moves upstream with the zone plate and lands Δz before the sample, which sees a ring of diameter s (Figure 7).
+The focus moves upstream with the zone plate and lands Δz before the sample, which sees a ring of diameter s (Figure 8).
 
 **Zone plate equation.** pySTXM calculates the zone plate position from the photon energy [3]. Table 6 lists the variables. In the normal (sample-focus) mode:
 
@@ -216,13 +226,13 @@ $${Z}_{\mathrm{ZP}}=-FL+{A}_{0},  FL={A}_{1}E \tag{9}$$
 
 A temporary focus correction ΔA0, set with Set Delta A0 to Cursor, adds to A0 and is reset to zero whenever A0 is set. While it is active, replace A0 by A0 + ΔA0 in Eqs. (9) and (10).
 
-**Defocus correction.** For ptychography, pySTXM adds the defocus Δz (Eq. 6) to the focal length, which moves the zone plate Δz upstream (Figure 7):
+**Defocus correction.** For ptychography, pySTXM adds the defocus Δz (Eq. 6) to the focal length, which moves the zone plate Δz upstream (Figure 8):
 
 $${Z}_{\mathrm{ZP}}=-\left( FL+Δz \right)+{A}_{0},  Δz=\frac{s Δr E}{1239.8} \tag{10}$$
 
-With no defocus requested, Δz = 0 and this reduces to Eq. (9). pySTXM can also add a manual zone plate offset, z_adj (`zpz_adjust`), used in tomography scans to step the focus with rotation angle; it is normally zero.
+With no defocus requested, Δz = 0 and this reduces to Eq. (9). pySTXM can also add a manual zone plate offset, z<sub>adj</sub> (`zpz_adjust`), used in tomography scans to step the focus with rotation angle; it is normally zero.
 
-In OSA-focus mode, used for calibration, pySTXM ignores A0 and ΔA0 and sets Z_ZP = −FL, so the focus sits on the OSA plane. In sample-focus mode the focus, and a focused sample, lie at z = A0 + ΔA0.
+In OSA-focus mode, used for calibration, pySTXM ignores A0 and ΔA0 and sets Z<sub>ZP</sub> = −FL, so the focus sits on the OSA plane. In sample-focus mode the focus, and a focused sample, lie at z = A0 + ΔA0.
 
 **Table 6.** pySTXM focus variables and how each is set.
 
@@ -230,24 +240,24 @@ In OSA-focus mode, used for calibration, pySTXM ignores A0 and ΔA0 and sets Z_Z
 |---|---|---|---|
 | A1 | zone plate `a1` (`zpA1`) | Focal length per eV | Beamline config |
 | D, CsD, Δr | zone plate `D`, `CsD`, `OZone` | Zone plate geometry | Beamline config |
-| d_OSA | OSA `D` | OSA pinhole diameter | Beamline config |
+| d<sub>OSA</sub> | OSA `D` | OSA pinhole diameter | Beamline config |
 | FL | `FL` | First-order focal length | Calculated, A1 × E (Eq. 1) |
 | A0 | `A0` | OSA-to-focus distance with no defocus; OSA-to-sample distance once focused | User: Preferences, or Set A0 to Cursor |
 | ΔA0 | `delta_A0` | Extra focus offset on top of A0 | Set Delta A0 to Cursor; reset to 0 whenever A0 changes |
 | A0max | `A0Max` | Largest A0 the OSA accepts (Eq. 5) | Calculated |
 | s | Defocus spot size (scan tab) | Requested illuminated diameter on the sample | User, per scan |
 | Δz | defocus (`zp:dfcus`) | Focus-to-sample distance (Eq. 6) | Calculated from s when s is entered; not updated when the energy changes |
-| z_adj | `zpz_adjust` | Manual zone plate offset | User; normally 0 |
+| z<sub>adj</sub> | `zpz_adjust` | Manual zone plate offset | User; normally 0 |
 | Focus mode | `zp_focus_mode` | OSA (0) or SAMPLE (1) | Scan type |
-| FL change with energy | checkbox | Recompute Z_ZP whenever the energy changes | User |
+| FL change with energy | checkbox | Recompute Z<sub>ZP</sub> whenever the energy changes | User |
 
 # Part B. Operating guide
 
 ## 9. Start-of-shift checks
 
-1. Check that the zone plate and OSA settings in pySTXM (A1, D, CsD, Δr, d_OSA) match the hardware.
+1. Check that the zone plate and OSA settings in pySTXM (A1, D, CsD, Δr, d<sub>OSA</sub>) match the hardware.
 2. Tick “FL change with energy”, so that the zone plate follows the energy.
-3. Set the defocus spot size to 0, ΔA0 to 0 and, unless you are doing tomography, z_adj to 0.
+3. Set the defocus spot size to 0, ΔA0 to 0 and, unless you are doing tomography, z<sub>adj</sub> to 0.
 4. Set Detector X to 0 for STXM imaging.
 5. Calibrate the zone plate z axis (section 10).
 6. Start a record sheet (section 15).
@@ -260,13 +270,13 @@ The OSA focus scan sets the zone plate Z relative to the OSA plane. With the OSA
 
 **Steps. [To be updated based on actual microscope flow]**
 
-1. Choose a calibration energy E_cal within your working energy range, and set the beamline to it.
+1. Choose a calibration energy E<sub>cal</sub> within your working energy range, and set the beamline to it.
 2. Run an OSA scan and centre the pinhole in X and Y.
-3. Run an OSA focus scan. pySTXM is in OSA-focus mode, so it steps the zone plate around Z_ZP = −FL(E_cal) while scanning the OSA edge.
-4. Place the cursor at the sharpest edge and press Set Focus (not Set Focus to Cursor, section 12). The zone plate moves there, the motor position is redefined as −FL(E_cal), and the OSA X, Y are re-zeroed.
+3. Run an OSA focus scan. pySTXM is in OSA-focus mode, so it steps the zone plate around Z<sub>ZP</sub> = −FL(E<sub>cal</sub>) while scanning the OSA edge.
+4. Place the cursor at the sharpest edge and press Set Focus (not Set Focus to Cursor, section 12). The zone plate moves there, the motor position is redefined as −FL(E<sub>cal</sub>), and the OSA X, Y are re-zeroed.
 5. Return to sample-focus mode. The zone plate moves downstream by A0 + ΔA0, placing the focus that distance beyond the OSA.
 
-**Record** the date, E_cal, OSA diameter, the A1 in use and the zone plate offset applied by Set Focus. None of these is written to the HDF5 file.
+**Record** the date, E<sub>cal</sub>, OSA diameter, the A1 in use and the zone plate offset applied by Set Focus. None of these is written to the HDF5 file.
 
 ## 11. Choose A0
 
@@ -274,10 +284,10 @@ Choose A0 as about 80–90% of A0max (Eq. 5) at the lowest energy you will use. 
 
 **Steps.**
 
-1. Find the lowest energy E_min of the measurement, including the first point of any stack.
-2. Compute A0max(E_min) = d_OSA × A1 × E_min / D, or set the energy to E_min and read it in pySTXM Preferences.
-3. Set A0 to 0.80–0.90 × A0max(E_min) in Preferences. Setting A0 also resets ΔA0 to 0, and the zone plate moves by the difference.
-4. Check that the zone plate-to-OSA gap at E_min, FL − A0 − ΔA0, is safe. Ask beamline staff for the minimum gap; this guide does not give one.
+1. Find the lowest energy E<sub>min</sub> of the measurement, including the first point of any stack.
+2. Compute A0max(E<sub>min</sub>) = d<sub>OSA</sub> × A1 × E<sub>min</sub> / D, or set the energy to E<sub>min</sub> and read it in pySTXM Preferences.
+3. Set A0 to 0.80–0.90 × A0max(E<sub>min</sub>) in Preferences. Setting A0 also resets ΔA0 to 0, and the zone plate moves by the difference.
+4. Check that the zone plate-to-OSA gap at E<sub>min</sub>, FL − A0 − ΔA0, is safe. Ask beamline staff for the minimum gap; this guide does not give one.
 5. Refocus the sample (section 12). If nothing else changed, Coarse Z must move by the same amount as A0, because Coarse Z − A0 is fixed for a given mount.
 
 ## 12. Focus the sample
@@ -306,7 +316,7 @@ Set Focus to Cursor always leaves the sample in focus. Set A0 and Set Delta A0 d
 2. If the sample is far out of focus, start with Coarse Z at A0 plus the mount offset (400 µm for Si₃N₄ windows, 200 µm for TEM grids [1]) and approach gradually.
 3. Run a coarse sample image to find a sharp feature, then a sample focus scan across it.
 4. Place the cursor at the sharpest point and press the appropriate Set button.
-5. Repeat the focus scan once to confirm that the best focus now lies at the calculated Z_ZP.
+5. Repeat the focus scan once to confirm that the best focus now lies at the calculated Z<sub>ZP</sub>.
 
 ## 13. Change energy and run stacks
 
@@ -315,14 +325,14 @@ With "FL change with energy" enabled, both an energy change and a defocus settin
 1. Before lowering the energy, check that A0 is still below A0max and that the zone plate-to-OSA gap is safe (section 11).
 2. Change the energy. The zone plate moves by −A1 × ΔE. For the example zone plate, going from 410 to 380 eV moves it 145.6 µm downstream, towards the OSA.
 3. If a defocus spot size is set, enter it again (section 14).
-4. For a stack, choose A0 for the lowest energy. A0 and ΔA0 stay fixed, and pySTXM recomputes Z_ZP at every energy.
+4. For a stack, choose A0 for the lowest energy. A0 and ΔA0 stay fixed, and pySTXM recomputes Z<sub>ZP</sub> at every energy.
 5. The HDF5 file stores the stage positions for the first energy of a stack only, so write down anything that changes during the stack.
 
 ## 14. Ptychography
 
 **Defocus.** Setting a spot size s moves the zone plate upstream by Δz (Eq. 6). The focus then lies Δz upstream of the sample, and the sample sees an annulus of outer diameter s and inner diameter s × CsD / D (0.40 s for the example zone plate).
 
-**Spot size and energy.** pySTXM calculates Δz once, when the spot size is entered, from the energy at that moment [3]. If the energy then changes, Δz stays the same and the spot size changes in proportion to 1/E. From 380 to 420 eV it shrinks by about 10%. Appendix A7 gives the evidence. For a single scan, enter the spot size after setting the energy. For a stack, the spot size at energy E is s × E_s / E, where E_s is the energy at which s was entered; use that value in the reconstruction.
+**Spot size and energy.** pySTXM calculates Δz once, when the spot size is entered, from the energy at that moment [3]. If the energy then changes, Δz stays the same and the spot size changes in proportion to 1/E. From 380 to 420 eV it shrinks by about 10%. Appendix A7 gives the evidence. For a single scan, enter the spot size after setting the energy. For a stack, the spot size at energy E is s × E<sub>s</sub> / E, where E<sub>s</sub> is the energy at which s was entered; use that value in the reconstruction.
 
 Table 8. Defocus Δz (Eq. 6) for three spot sizes and three energies, for the example zone plate (Δr = 25 nm). Δz depends on Δr, but not on D or CsD.
 
@@ -354,7 +364,7 @@ None of these are in the HDF5 file, and the camera TIFF files carry no metadata:
 - ☐ A0 (and ΔA0, if Set Delta A0 to Cursor was used)
 - ☐ A1 for the zone plate in use (the zone plate name, D, CsD and Δr are in the HDF5 file)
 - ☐ OSA diameter
-- ☐ z_adj, if not zero (tomography)
+- ☐ z<sub>adj</sub>, if not zero (tomography)
 - ☐ Date, time and energy of the last OSA focus calibration, and the zone plate offset it applied
 - ☐ Sample-to-camera distance
 - ☐ Camera exposure time, gain mode and binning
@@ -377,10 +387,10 @@ Table 9. Values needed to interpret a scan.
 | Sample position at each point | Not saved | Cannot be recovered |
 | A1 | Not saved | Beamline configuration file [6] |
 | FL | Not saved | A1 × E |
-| A0 + ΔA0 | Not saved | FL + Z_ZP of an in-focus scan |
+| A0 + ΔA0 | Not saved | FL + Z<sub>ZP</sub> of an in-focus scan |
 | A0 and ΔA0 separately | Not saved | Cannot be recovered |
 | Defocus (s, Δz) | Not saved | Record by hand, or see Appendix A6 |
-| OSA diameter, z_adj | Not saved | Record by hand |
+| OSA diameter, z<sub>adj</sub> | Not saved | Record by hand |
 | Sample-to-camera distance, camera settings | Not saved | Record by hand |
 | Camera frames and dark frames | Not saved (separate TIFF files) | Record which files belong to the scan |
 
@@ -409,17 +419,17 @@ pySTXM does not compare setpoints with readbacks for the z stages or the energy.
 Items 1–5 matter most. The scientific consequence follows each item. Most of the values already exist in pySTXM or EPICS and only need adding to the HDF5 file.
 
 1. **Highest priority**: save the defocus spot size s and the resulting Δz (`DNM_BEAM_DEFOCUS`) in the HDF5 file. Without it, the probe size and propagation distance for the reconstruction are unknown, and a wrong starting probe slows or prevents convergence.
-2. **Second highest priority**: save A0 and ΔA0 (`DNM_A0`, `DNM_DELTA_A0`) for every scan in the HDF5 file. Without them, the defocus cannot be checked from Z_ZP, and OSA clipping of the cone cannot be detected.
+2. **Second highest priority**: save A0 and ΔA0 (`DNM_A0`, `DNM_DELTA_A0`) for every scan in the HDF5 file. Without them, the defocus cannot be checked from Z<sub>ZP</sub>, and OSA clipping of the cone cannot be detected.
 3. Save the camera frame number, a trigger count or a timestamp at every point, so that the frame-to-position mapping can be checked. Without it, a missed or extra trigger silently assigns every later frame to the wrong position.
 4. Save the sample position (`DNM_SAMPLE_X`, `DNM_SAMPLE_Y`) at every point. This gives the reconstruction its actual starting grid, and lets refined positions be checked.
 5. Recalculate Δz whenever the energy changes. At present the spot size, and so the probe, changes through an energy stack, which can appear as false spectral features.
 6. Save the position error (readback minus commanded position) at each trigger. This bounds the position error in every diffraction pattern.
 7. Save the tabulated A1 for the zone plate in use. The zone plate name, D, CsD and Δr are already in `instrument/zoneplate` (with generic length units), but A1, which sets the focal length, is not. An error in A1 shifts the focus progressively with energy and cannot be detected from the file.
 8. Save the OSA diameter and A0max. With A0 and ΔA0 (item 2), they show whether the OSA clipped the first-order cone, which changes the probe.
-9. Save z_adj (`zpz_adjust`) and the focus mode (OSA or sample). An unrecorded z_adj shifts the focus without a trace.
+9. Save z<sub>adj</sub> (`zpz_adjust`) and the focus mode (OSA or sample). An unrecorded z<sub>adj</sub> shifts the focus without a trace.
 10. Save the date, energy and zone plate offset of the last OSA focus calibration. The calibration sets the z zero; without it, a calibration drift cannot be told apart from a change in the sample.
 11. Save the pySTXM git commit hash with the version string. The `pystxm_version` attribute gives only the release and branch (for example pyStxm 0.2.24, master); the commit field (`APP.COMMIT`) exists but is commented out of the version line in `stxmMain.py`. Without it, a result cannot be tied to the exact code that placed the optics and wrote the file.
-12. For energy stacks, save Z_ZP and Δz at every energy, not only the first. The focus and probe size can then be verified at each energy; an error here changes the probe across the stack and appears as false spectral features.
+12. For energy stacks, save Z<sub>ZP</sub> and Δz at every energy, not only the first. The focus and probe size can then be verified at each energy; an error here changes the probe across the stack and appears as false spectral features.
 13. For ptychography scans, save the sample-to-camera distance and the camera settings, and link the camera image and dark files to the scan. The sample-to-camera distance sets the reconstruction pixel size, and so every length in the image; linked dark files let the background subtraction be checked.
 14. Take the start/end device readout for every image of a stack, not only the first energy. Drift between energies is then measured rather than inferred from image registration.
 15. Fix or remove `instrument/dnm_sample_x/y`: they are the commanded grid, with Y in the wrong order, and software that reads them as measured positions uses wrong values.
@@ -439,22 +449,22 @@ Bracketed numbers in the text, such as [1], refer to this list.
 7. pyStxm documentation, https://canadian-light-source.github.io/pyStxm/
 8. Tucsen Dhyana 95V2 camera specification: Gpixel GSENSE400BSI sensor, 2048 × 2048, 11 µm pixels, https://www.tucsen.com/uploads/Dhyana-95-V2-Specifications-20260526.pdf
 9. Session SM-261104 data (2026-11-04): HDF5 files A261104117–A261104139 and the A261104121 and A261104131 diffraction TIFFs
-10. PyPIE v3.5.1 source, `PyPIE_main.py` (spot size to probe propagation, d_sd definition)
-11. pyStxm source: cls/applications/pyStxm/bl_configs/base_scan_plugins/fine_image_scans/SampleFineImageWithE712WavegenScan.py, and e712.py and e712_defines.py in bcm/devices/ophyd/e712_wavegen (waveform scans and triggers; read 2026-11-23)
+10. PyPIE v3.5.1 source, `PyPIE_main.py` (spot size to probe propagation, `d_sd` definition)
+11. pyStxm source: `cls/applications/pyStxm/bl_configs/base_scan_plugins/fine_image_scans/SampleFineImageWithE712WavegenScan.py`, and `e712.py` and `e712_defines.py` in `bcm/devices/ophyd/e712_wavegen` (waveform scans and triggers; read 2026-11-23)
 12. PyNX documentation, pynx-ptycho-cxi script, https://pynx.esrf.fr/en/latest/scripts/pynx-ptycho-cxi.html (read 2026-11-23)
-13. Ambient STXM coordinate map (https://claude.ai/artifact/Ee6GN5d4bhGLc6i5MdVQNE, 2026-11-13; private link) and its notes, README.txt and bgsub/pypie_notes.txt in 2611-SiN-standard-ptycho/A261104131_pySTXM2PyNX. The stage directions are from the STXM manual, Fig. B2
+13. Ambient STXM coordinate map (https://claude.ai/artifact/Ee6GN5d4bhGLc6i5MdVQNE, 2026-11-13; private link) and its notes, `README.txt` and `bgsub/pypie_notes.txt` in `2611-SiN-standard-ptycho/A261104131_pySTXM2PyNX`. The stage directions are from the STXM manual, Fig. B2
 
 # Appendix A. Reasons behind the steps
 
 ## A1. What the z calibration does
 
-**At E_cal, the focus** is at the OSA plane, even if the value of A1 is wrong, to within the accuracy of finding the sharpest edge. At other energies, pySTXM uses A1 to work out how far to move the zone plate. If A1 is wrong, the focus drifts from its expected position as the energy changes, and the sample goes out of focus. The error is (A1,true − A1) × (E − E_cal), where a positive value is downstream. It is zero at E_cal and grows with the distance in energy from it. If the sample has since been refocused at another energy, use that energy in place of E_cal.
+**At E<sub>cal</sub>, the focus** is at the OSA plane, even if the value of A1 is wrong, to within the accuracy of finding the sharpest edge. At other energies, pySTXM uses A1 to work out how far to move the zone plate. If A1 is wrong, the focus drifts from its expected position as the energy changes, and the sample goes out of focus. The error is (A1,true − A1) × (E − E<sub>cal</sub>), where a positive value is downstream. It is zero at E<sub>cal</sub> and grows with the distance in energy from it. If the sample has since been refocused at another energy, use that energy in place of E<sub>cal</sub>.
 
 ## A2. Measuring or checking A1
 
 Keep the sample still, and measure where the zone plate has to be to focus it at several energies. Because the focal length is A1 × E, the in-focus zone plate position plotted against energy is a straight line with slope −A1. Compare this with the A1 that pySTXM is using.
 
-Use at least three energies spread as widely as practical, with the same sharp feature at each. Run a sample focus scan at each energy and read the in-focus Z_ZP from the cursor. Do not press Set Focus to Cursor between scans, because it moves the sample, and do not repeat the OSA focus calibration, because it redefines the zone plate axis. A1 measured this way depends on the beamline energy calibration.
+Use at least three energies spread as widely as practical, with the same sharp feature at each. Run a sample focus scan at each energy and read the in-focus Z<sub>ZP</sub> from the cursor. Do not press Set Focus to Cursor between scans, because it moves the sample, and do not repeat the OSA focus calibration, because it redefines the zone plate axis. A1 measured this way depends on the beamline energy calibration.
 
 ## A3. Limits on A0
 
@@ -464,15 +474,15 @@ For the example configuration, A0max ≈ 1.2 × E (µm, with E in eV).
 - **Lower: working distance.** A0 is the OSA-to-sample distance once focused. Too small a value brings the sample frame towards the OSA. pySTXM refuses A0 below 100 µm [3].
 - **Zone plate clearance.** The zone plate-to-OSA gap is FL − A0 − ΔA0 (plus Δz when defocused). It is smallest at the lowest energy, so check it before stepping down in energy with A0 unchanged.
 
-**Example.** At 410 eV with the example zone plate and a 60 µm OSA, A0max is 497.6 µm (Table 2), so A0 = 440 µm (0.88 × A0max) is a good choice if 410 eV is the lowest energy. The zone plate then sits FL − A0 = 1550.4 µm upstream of the OSA. Changing A0 from 368.7 µm (Table 2) to 440 µm moves the zone plate 71.3 µm downstream, and Set Focus to Cursor then moves Coarse Z by the same amount to refocus.
+**Example.** At 410 eV with the example zone plate and a 60 µm OSA, A0max is 497.6 µm (Table 2), so A0 = 440 µm (0.88 × A0max) is a good choice if 410 eV is the lowest energy. The zone plate then sits FL − A0 = 1550.4 µm upstream of the OSA. Increasing A0 moves the zone plate downstream by the same amount, and Set Focus to Cursor then moves Coarse Z by that amount to refocus.
 
 ## A4. The focus scan
 
-pySTXM steps the zone plate through a range of Z_ZP while scanning a line across the sample, producing an image of position against Z_ZP. The user adjusts the cursor to mark the sharpest point, Z_best. pySTXM then computes the focus offset relative to the calculated in-focus position [3, 5]:
+pySTXM steps the zone plate through a range of Z<sub>ZP</sub> while scanning a line across the sample, producing an image of position against Z<sub>ZP</sub>. The user adjusts the cursor to mark the sharpest point, Z<sub>best</sub>. pySTXM then computes the focus offset relative to the calculated in-focus position [3, 5]:
 
 $$δ={Z}_{\mathrm{best}}-\left[ -\left( FL-\left( {A}_{0}+Δ{A}_{0} \right) \right) \right] \tag{11}$$
 
-A negative δ means the zone plate had to move upstream, so the sample lies upstream of the focal plane. This calculation ignores Δz and z_adj, so run focus scans with the defocus spot size set to zero. (Here δ is the focus offset, not the spot size of Eq. 3.)
+A negative δ means the zone plate had to move upstream, so the sample lies upstream of the focal plane. This calculation ignores Δz and z<sub>adj</sub>, so run focus scans with the defocus spot size set to zero. (Here δ is the focus offset, not the spot size of Eq. 3.)
 
 ## A5. Sample thickness and mounting
 
@@ -483,9 +493,9 @@ A negative δ means the zone plate had to move upstream, so the sample lies upst
 
 ## A6. Working out the defocus afterwards
 
-The defocus cannot be worked out from a single HDF5 file. The recorded zone plate position depends on both A0 and Δz, and neither is saved. A scan defocused by Δz gives the same Z_ZP as an in-focus scan with A0 smaller by Δz. To recover Δz, and thus the spot size, you need an in-focus scan taken with the same A0 (and ΔA0). Comparing the two, after allowing for any energy difference, gives Δz. Without such a scan, the spot size has to come from the logbook.
+The defocus cannot be worked out from a single HDF5 file. The recorded zone plate position depends on both A0 and Δz, and neither is saved. A scan defocused by Δz gives the same Z<sub>ZP</sub> as an in-focus scan with A0 smaller by Δz. To recover Δz, and thus the spot size, you need an in-focus scan taken with the same A0 (and ΔA0). Comparing the two, after allowing for any energy difference, gives Δz. Without such a scan, the spot size has to come from the logbook.
 
-With the in-focus scan, Δz = (FL + Z_ZP)in focus − (FL + Z_ZP)defocused, and s = 1239.8 × Δz / (Δr × E).
+With the in-focus scan, Δz = (FL + Z<sub>ZP</sub>)in focus − (FL + Z<sub>ZP</sub>)defocused, and s = 1239.8 × Δz / (Δr × E).
 
 ## A7. Evidence that Δz is not updated with energy
 
@@ -513,4 +523,4 @@ Table 10. What each part of the camera orientation rests on.
 - **Camera tilt.** In the same test, the direction in which the feature moves for a pure x step gives the angle between the camera rows and stage x.
 - **Side of the focus.** Repeat the shadow test with a larger spot size. If the focus is upstream of the sample, the shadow shrinks as Δz grows. If it is downstream, the shadow grows and its motion reverses.
 
-[^1]: pyStxm 0.2.24, the version recorded in the pystxm_version attribute of the HDF5 file. The source was read at GitHub master, commit c00fd9f of 2026-11-06 [3].
+[^1]: pyStxm 0.2.24, the version recorded in the `pystxm_version` attribute of the HDF5 file. The source was read at GitHub master, commit c00fd9f of 2026-11-06 [3].

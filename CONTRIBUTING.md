@@ -47,6 +47,9 @@ The second line fixes the last commit only, and only before it has been pushed.
 - New references go at the end of the list in section 18.
 - Headings: `#` for the title, the Parts and the Appendices; `##` for numbered sections and A1, A2, ….
 - Equations use `$$ ... \tag{n} $$`. Figures go in `docs/media/`.
+- Symbols with subscripts in the text use `<sub>`: `Z<sub>ZP</sub>`, `E<sub>cal</sub>`. Do not write `Z_ZP`: some editors (MacDown, for example) read a pair of underscores as italics and hide them.
+- Code names, motor names, file names and paths go in backticks: `DNM_COARSE_Z`, `focus_scan.py`.
+- Leave a blank line before a list and before a table, or MkDocs runs them into the paragraph above.
 
 ## Check before submitting
 
