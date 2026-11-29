@@ -7,20 +7,19 @@ copyright: Stephen Urquhart, University of Saskatchewan
 theme:
   name: material
   features:
-    - navigation.sections
-    - navigation.indexes
-    - navigation.footer
+    - toc.integrate        # contents of the guide in the left sidebar
     - content.action.edit
     - search.highlight
 
 plugins:
   - search
-  # print-site must stay last. It joins every page in nav order into one
-  # page (print_page/). Numbering is off because the headings, figures and
-  # tables already carry their own numbers.
+  # print-site must stay last. It makes print_page/, a print-ready copy of the
+  # guide with a contents list; scripts/make_pdf.py prints it to PDF.
+  # Numbering is off because the headings, figures and tables already carry
+  # their own numbers.
   - print-site:
       add_to_navigation: true
-      print_page_title: "Whole guide (one page)"
+      print_page_title: "Printable version"
       add_table_of_contents: true
       toc_title: "Contents"
       toc_depth: 2
@@ -43,28 +42,4 @@ extra_javascript:
   - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
 
 nav:
-  - Home: index.md
-  - Part A. Coordinate systems:
-      - part-a/index.md
-      - part-a/02-microscope-axes.md
-      - part-a/03-the-z-axis-and-the-example-configuration.md
-      - part-a/04-sample-x-and-y.md
-      - part-a/05-scan-grid-and-frame-order.md
-      - part-a/06-detectors.md
-      - part-a/07-from-the-scan-to-pynx-and-pypie.md
-      - part-a/08-optics-and-the-zone-plate-equation.md
-  - Part B. Operating guide:
-      - part-b/09-start-of-shift-checks.md
-      - part-b/10-calibrate-the-zone-plate-z-axis.md
-      - part-b/11-choose-a0.md
-      - part-b/12-focus-the-sample.md
-      - part-b/13-change-energy-and-run-stacks.md
-      - part-b/14-ptychography.md
-      - part-b/15-record-by-hand.md
-  - Part C. Data file and recommendations:
-      - part-c/16-what-the-hdf5-file-contains.md
-      - part-c/17-software-recommendations-for-pystxm.md
-      - part-c/18-references.md
-  - Appendices:
-      - appendices/appendix-a.md
-      - appendices/appendix-b.md
+  - Guide: index.md

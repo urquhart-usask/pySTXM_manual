@@ -1,6 +1,6 @@
 name: Release PDF
 
-# Makes a PDF of the whole guide (the one-page view) and attaches it to a
+# Makes a PDF of the whole guide (its printable version) and attaches it to a
 # GitHub Release. Runs when a release is published. "Run workflow" on the
 # Actions tab makes a test PDF, downloadable from the run page, without a release.
 

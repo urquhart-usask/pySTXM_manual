@@ -1,4 +1,4 @@
-"""Print the one-page view of the guide to PDF.
+"""Print the printable version of the guide (print_page/) to PDF.
 
 Run after `mkdocs build`. Serves the built site from site/ on a local port,
 opens print_page/ in headless Chromium, waits for MathJax to finish, and
