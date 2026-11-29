@@ -43,10 +43,10 @@ The second line fixes the last commit only, and only before it has been pushed.
 - Canadian English.
 - Views look downstream, along the beam, unless stated; z increases downstream. Distances are in µm and photon energies in eV unless stated.
 - "Inferred" means worked out from data and not confirmed. Say which a statement is.
-- Every number needs a source: a reference in section 18, a scan, or a stated calculation.
-- New references go at the end of the list in section 18.
-- Headings: `#` for the title, the Parts and the Appendices; `##` for numbered sections and A1, A2, ….
-- Equations use `$$ ... \tag{n} $$`. Figures go in `docs/media/`.
+- Every number needs a source: a reference in section C3, a scan, or a stated calculation.
+- New references go at the end of the list in section C3.
+- Headings: `#` for the title, the Parts and the Appendices; `##` for sections, numbered by Part (A1, A2 …, B1 …, C1 …) and by appendix (D1 …); the opening "Scope and conventions" is unnumbered.
+- Equations: `$$` on its own line above and below; TeX symbols (`\lambda`, `\Delta`, `\mu`), not Unicode; units upright with a thin space (`25\,\mathrm{nm}`); number written as `\qquad (n)`, not `\tag{n}`, which MacDown lays out badly. Figures go in `docs/media/`.
 - Symbols with subscripts in the text use `<sub>`: `Z<sub>ZP</sub>`, `E<sub>cal</sub>`. Do not write `Z_ZP`: some editors (MacDown, for example) read a pair of underscores as italics and hide them.
 - Code names, motor names, file names and paths go in backticks: `DNM_COARSE_Z`, `focus_scan.py`.
 - Leave a blank line before a list and before a table, or MkDocs runs them into the paragraph above.

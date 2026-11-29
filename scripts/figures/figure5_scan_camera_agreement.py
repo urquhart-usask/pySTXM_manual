@@ -1,14 +1,16 @@
-"""Figure 5: the scan positions and the camera orientation must agree.
+"""Figure 5 and Figure F2: scan positions and camera orientation.
 
-Schematic, not data. Panel a: probe positions in scan order over an
-asymmetric test object. Panel b: camera frames at two neighbouring positions,
-as stored and after the PyNX orientation raw[::-1, :].T (Figure 4). Panel c:
-what the reconstruction gives for each combination of scan direction and
-camera orientation.
+Schematics, not data.
+Figure 5 (section A5), panels a and b: probe positions in scan order over an
+asymmetric test object, and the camera frames at two neighbouring positions,
+as stored and as seen looking downstream (Figure 4b).
+Figure F2 (Appendix F): what a reconstruction gives for each combination of
+scan direction and camera orientation.
 
     python scripts/figures/figure5_scan_camera_agreement.py
 
-Needs matplotlib. Writes docs/media/figure5-scan-camera.png.
+Needs matplotlib. Writes docs/media/figure5-scan-camera.png and
+docs/media/figureF2-reconstruction-outcomes.png.
 """
 from pathlib import Path
 
@@ -16,7 +18,9 @@ import matplotlib.pyplot as plt
 from matplotlib import rcParams
 from matplotlib.patches import Circle, Rectangle, Polygon
 
-OUT = Path(__file__).resolve().parents[2] / "docs" / "media" / "figure5-scan-camera.png"
+MEDIA = Path(__file__).resolve().parents[2] / "docs" / "media"
+OUT5 = MEDIA / "figure5-scan-camera.png"
+OUTF2 = MEDIA / "figureF2-reconstruction-outcomes.png"
 
 rcParams["font.family"] = ["Inter", "Helvetica", "Arial", "Liberation Sans", "DejaVu Sans"]
 INK = "#111111"
@@ -31,7 +35,7 @@ OBJ = "#7d9cc4"         # object, phase retarded
 OBJ_REV = "#e8a04a"     # object, phase sign reversed
 HILITE = "#1f3a68"
 
-W, H = 1344, 1075
+W, H = 1344, 600
 fig = plt.figure(figsize=(W / 100, H / 100), dpi=100)
 ax = fig.add_axes([0, 0, 1, 1])
 ax.set_xlim(0, W)
@@ -103,19 +107,20 @@ arrow(fl + 20, ft + fs + 40, fl + 200, ft + fs + 40, XCOL)
 text(fl + 212, ft + fs + 40, "+x, fast", 15, color=XCOL, weight="bold")
 arrow(fl - 50, ft + fs - 20, fl - 50, ft + fs - 200, YCOL)
 text(fl - 62, ft + fs - 222, "+y, slow", 15, color=YCOL, weight="bold", ha="center")
-text(fl + fs / 2, ft + fs + 75, "Positions are stage coordinates; the holder\nmoves the opposite way (section 4)",
+text(fl + fs / 2, ft + fs + 75, "Positions are stage coordinates; the holder\nmoves the opposite way (section A3)",
      11.5, color=MUTED, ha="center", linespacing=1.4)
 
 # ---------------------------------------------------------------- panel b --
 text(640, 40, "b", 17, weight="bold")
-text(666, 40, "Camera frames at k and k + 1", 17, weight="bold")
+text(666, 40, "Camera frames at positions k and k + 1", 17, weight="bold")
 
 bs = 150                                  # frame size
 col_x = [800, 1060]                       # frame left edges
 row_y = [130, 330]                        # frame top edges
-text(col_x[0] + bs / 2, 100, "as stored", 14, ha="center", family="monospace")
-text(col_x[1] + bs / 2, 100, "raw[::-1, :].T", 14, ha="center", family="monospace")
-text(col_x[1] + bs / 2, 118, "(PyNX input, Figure 4c)", 11.5, color=MUTED, ha="center")
+text(col_x[0] + bs / 2, 100, "as stored", 14, ha="center")
+text(col_x[0] + bs / 2, 118, "row 0 at top", 11.5, color=MUTED, ha="center")
+text(col_x[1] + bs / 2, 100, "looking downstream", 14, ha="center")
+text(col_x[1] + bs / 2, 118, "as Figure 4b", 11.5, color=MUTED, ha="center")
 text(745, row_y[0] + bs / 2, "k", 16, color=HILITE, weight="bold", ha="center")
 text(745, row_y[1] + bs / 2, "k + 1", 16, color=HILITE, weight="bold", ha="center")
 
@@ -135,8 +140,8 @@ for ri in range(2):
         # Direction of +qx and +qy on the page (unit vectors, y down)
         if ci == 0:     # as stored: +qx up, +qy right (Figure 4a); (0,0) top left
             qx, qy, corner = (0, -1), (1, 0), (left + 2, top + 2)
-        else:           # PyNX input: +qx right, +qy down (Figure 4c); (0,0) top right
-            qx, qy, corner = (1, 0), (0, 1), (left + bs - 14, top + 2)
+        else:           # looking downstream: +qx right, +qy up (Figure 4b); (0,0) bottom right
+            qx, qy, corner = (1, 0), (0, -1), (left + bs - 14, top + bs - 14)
         lx, ly = STREAKS[ri]
         for (dx, dy), length, lw in ((qx, lx, 3.0), (qy, ly, 2.2)):
             if length:
@@ -153,12 +158,21 @@ for ri in range(2):
         text(ox + qy[0] * 30 + (6 if qy[0] else 4), oy + qy[1] * 30 + (0 if qy[0] else 8),
              "qy", 10.5, color=YCOL, weight="bold")
 
-text(1005, 560, "Each edge scatters into a streak perpendicular to it.\nThe black square is raw pixel (0, 0).",
+text(1005, 560, "Each edge scatters into a streak perpendicular to it.\nThe black square is stored pixel (0, 0).",
      11.5, color=MUTED, ha="center", linespacing=1.4)
 
-# ---------------------------------------------------------------- panel c --
-text(40, 625, "c", 17, weight="bold")
-text(66, 625, "What the reconstruction gives", 17, weight="bold")
+fig.savefig(OUT5, dpi=100, facecolor="white")
+print(f"Wrote {OUT5}")
+
+# -------------------------------------------------------------- Figure F2 --
+# New canvas; the y range starts at 595 so the coordinates below are unchanged.
+H2 = 480
+fig = plt.figure(figsize=(W / 100, H2 / 100), dpi=100)
+ax = fig.add_axes([0, 0, 1, 1])
+ax.set_xlim(0, W)
+ax.set_ylim(595 + H2, 595)
+ax.axis("off")
+text(40, 625, "What the reconstruction gives", 17, weight="bold")
 
 tx0, tx1, tx2, tx3 = 40, 240, 680, 1304     # table column edges
 ty0, ty1, ty2, ty3 = 655, 695, 855, 1015     # table row edges
@@ -169,8 +183,8 @@ for x in (tx0, tx1, tx2, tx3):
 
 text((tx1 + tx2) / 2, (ty0 + ty1) / 2, "Camera orientation correct", 14, weight="bold", ha="center")
 text((tx2 + tx3) / 2, (ty0 + ty1) / 2, "Camera orientation wrong", 14, weight="bold", ha="center")
-text(tx0 + 14, (ty1 + ty2) / 2, "Scan direction\ncorrect", 14, weight="bold", linespacing=1.4)
-text(tx0 + 14, (ty2 + ty3) / 2, "Scan direction\nwrong\n(x reversed)", 14, weight="bold", linespacing=1.4)
+text(tx0 + 14, (ty1 + ty2) / 2, "Scan\ncorrect", 14, weight="bold", linespacing=1.4)
+text(tx0 + 14, (ty2 + ty3) / 2, "Scan reversed\nleft–right", 14, weight="bold", linespacing=1.4)
 
 ts = 96                                     # thumbnail size
 
@@ -203,19 +217,18 @@ cell(tx1, ty1, "correct", [("Correct object", "h"),
                            ("overlap consistently", "")])
 half = (tx2 + tx3) / 2
 ax.plot([half, half], [ty1, ty2], color=FRAME_EDGE, lw=1, ls=(0, (3, 3)))
-cell(tx2, ty1, "doubled", [("Mirror, one axis", "h"),
-                               ("Neighbours disagree:", ""),
-                               ("poor fit (LLK),", ""),
-                               ("doubled object", "")])
-cell(half, ty1, "reversed", [("Rotated 180°", "h"),
-                                 ("Fits equally well;", ""),
-                                 ("phase sign", ""),
-                                 ("reversed", "")])
-cell(tx1, ty2, "doubled", [("Neighbours disagree", "h"),
+cell(tx2, ty1, "doubled", [("Camera flipped", "h"),
+                           ("left–right", "h"),
+                           ("Poor fit (LLK),", ""),
+                           ("doubled object", "")])
+cell(half, ty1, "reversed", [("Camera turned 180°", "h"),
+                             ("Good fit;", ""),
+                             ("phase sign", ""),
+                             ("reversed", "")])
+cell(tx1, ty2, "doubled", [("Frames disagree with positions", "h"),
                            ("Poor fit (LLK), doubled object", "")])
-cell(tx2, ty2, "mirror", [("Same axis reversed in both", "h"),
-                          ("Fits well, but the object", ""),
-                          ("is a mirror image", ""),
+cell(tx2, ty2, "mirror", [("Scan and camera both flipped left–right", "h"),
+                          ("Good fit, mirrored object", ""),
                           ("Expected; not yet tested", "note")])
 
 # Legend for the object colours
@@ -224,5 +237,5 @@ for x, colour, label in [(300, OBJ, "phase retarded (as expected for Si₃N₄)"
     ax.add_patch(Rectangle((x, 1040), 22, 12, facecolor=colour, edgecolor="none"))
     text(x + 32, 1046, label, 12, color=MUTED)
 
-fig.savefig(OUT, dpi=100, facecolor="white")
-print(f"Wrote {OUT}")
+fig.savefig(OUTF2, dpi=100, facecolor="white")
+print(f"Wrote {OUTF2}")
