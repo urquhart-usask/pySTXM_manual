@@ -40,7 +40,12 @@ jobs:
         if: github.event_name == 'release'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ github.event.release.tag_name }}" "${{ steps.name.outputs.file }}" --clobber
+        # Two copies: one named by version, and pySTXM-guide.pdf, a fixed name
+        # so that the README link .../releases/latest/download/pySTXM-guide.pdf
+        # always gives the newest release.
+        run: |
+          cp "${{ steps.name.outputs.file }}" pySTXM-guide.pdf
+          gh release upload "${{ github.event.release.tag_name }}" "${{ steps.name.outputs.file }}" pySTXM-guide.pdf --clobber
       - name: Keep test PDF on the run page
         if: github.event_name != 'release'
         uses: actions/upload-artifact@v4
