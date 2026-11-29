@@ -1,0 +1,49 @@
+name: Release PDF
+
+# Makes a PDF of the whole guide (the one-page view) and attaches it to a
+# GitHub Release. Runs when a release is published. "Run workflow" on the
+# Actions tab makes a test PDF, downloadable from the run page, without a release.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          pip install -r requirements.txt playwright
+          playwright install --with-deps chromium
+      - name: Build site
+        run: mkdocs build --strict
+      - name: Name the PDF
+        id: name
+        run: |
+          if [ "${{ github.event_name }}" = "release" ]; then
+            echo "file=pySTXM-guide-${{ github.event.release.tag_name }}.pdf" >> "$GITHUB_OUTPUT"
+          else
+            echo "file=pySTXM-guide-test-$(date +%Y%m%d).pdf" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Print to PDF
+        run: python scripts/make_pdf.py "${{ steps.name.outputs.file }}"
+      - name: Attach to the release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" "${{ steps.name.outputs.file }}" --clobber
+      - name: Keep test PDF on the run page
+        if: github.event_name != 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: guide-pdf
+          path: ${{ steps.name.outputs.file }}

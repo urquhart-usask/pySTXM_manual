@@ -4,7 +4,9 @@ A guide for experienced STXM operators who use pySTXM on the ambient STXM at the
 
 ## Read the whole guide as one document
 
-Each section is a separate file, but the website joins them all, in order and with a contents list, on one page: **Whole guide (one page)** in the menu.
+**Download the PDF.** Each release has a PDF of the whole guide: open **Releases** on the right of the repository page and download `pySTXM-guide-<version>.pdf` from the latest release. Nothing needs to be installed.
+
+**Or open the one-page view.** Each section is a separate file, but the website joins them all, in order and with a contents list, on one page: **Whole guide (one page)** in the menu. This shows the current text, including changes made since the last release.
 
 To open it on your own computer:
 
@@ -44,7 +46,29 @@ The one-page view is built by `mkdocs-print-site-plugin` (settings under `plugin
 - `docs/javascripts/mathjax.js` — equation display settings
 - `mkdocs.yml` — site settings and the table of contents (`nav:`)
 - `requirements.txt` — Python packages needed to build the site
-- `.github/workflows/pages.yml` — rebuilds the website on every push to `main`
+- `.github/workflows/release-pdf.yml` — makes the PDF and attaches it to each release
+- `.github/workflows/pages.yml` — publishes the website to GitHub Pages; run by hand while the repository is private
+- `scripts/make_pdf.py` — prints the one-page view to PDF (used by the release workflow; can also be run locally)
+
+## Make a release (and its PDF)
+
+On GitHub: **Releases → Draft a new release**, create a tag such as `v0.7`, add a short note of what changed, and click **Publish release**. Or, on the command line:
+
+```
+gh release create v0.7 --title "v0.7" --notes "What changed"
+```
+
+The release workflow then builds the PDF and attaches it to the release; this takes a few minutes (progress on the **Actions** tab). To make a test PDF without a release: **Actions → Release PDF → Run workflow**, then download it from the run page.
+
+To make the PDF locally instead:
+
+```
+source .venv/bin/activate
+pip install playwright
+playwright install chromium
+mkdocs build
+python scripts/make_pdf.py pySTXM-guide.pdf
+```
 
 ## Edit it
 
