@@ -1,16 +1,16 @@
-"""Figure 5 and Figure F2: scan positions and camera orientation.
+"""Figure 5 and Figure E2: scan positions and camera orientation.
 
 Schematics, not data.
 Figure 5 (section A5), panels a and b: probe positions in scan order over an
 asymmetric test object, and the camera frames at two neighbouring positions,
 as stored and as seen looking downstream (Figure 4b).
-Figure F2 (Appendix F): what a reconstruction gives for each combination of
+Figure E2 (Appendix E): what a reconstruction gives for each combination of
 scan direction and camera orientation.
 
     python scripts/figures/figure5_scan_camera_agreement.py
 
 Needs matplotlib. Writes docs/media/figure5-scan-camera.png and
-docs/media/figureF2-reconstruction-outcomes.png.
+docs/media/figureE2-reconstruction-outcomes.png.
 """
 from pathlib import Path
 
@@ -20,7 +20,7 @@ from matplotlib.patches import Circle, Rectangle, Polygon
 
 MEDIA = Path(__file__).resolve().parents[2] / "docs" / "media"
 OUT5 = MEDIA / "figure5-scan-camera.png"
-OUTF2 = MEDIA / "figureF2-reconstruction-outcomes.png"
+OUTE2 = MEDIA / "figureE2-reconstruction-outcomes.png"
 
 rcParams["font.family"] = ["Inter", "Helvetica", "Arial", "Liberation Sans", "DejaVu Sans"]
 INK = "#111111"
@@ -164,7 +164,7 @@ text(1005, 560, "Each edge scatters into a streak perpendicular to it.\nThe blac
 fig.savefig(OUT5, dpi=100, facecolor="white")
 print(f"Wrote {OUT5}")
 
-# -------------------------------------------------------------- Figure F2 --
+# -------------------------------------------------------------- Figure E2 --
 # New canvas; the y range starts at 595 so the coordinates below are unchanged.
 H2 = 480
 fig = plt.figure(figsize=(W / 100, H2 / 100), dpi=100)
@@ -237,5 +237,5 @@ for x, colour, label in [(300, OBJ, "phase retarded (as expected for Si₃N₄)"
     ax.add_patch(Rectangle((x, 1040), 22, 12, facecolor=colour, edgecolor="none"))
     text(x + 32, 1046, label, 12, color=MUTED)
 
-fig.savefig(OUTF2, dpi=100, facecolor="white")
-print(f"Wrote {OUTF2}")
+fig.savefig(OUTE2, dpi=100, facecolor="white")
+print(f"Wrote {OUTE2}")

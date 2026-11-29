@@ -33,6 +33,7 @@ plugins:
       add_print_site_banner: false
 
 markdown_extensions:
+  - sane_lists        # numbered lists keep their starting number (C2 group B starts at 5)
   - admonition
   - md_in_html        # markdown inside <div class="admonition …" markdown> boxes
   - tables

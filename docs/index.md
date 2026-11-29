@@ -28,29 +28,20 @@ Version 0.7<!-- build-info -->
     - [C1. What the HDF5 file contains](#c1)
     - [C2. Software recommendations for pySTXM](#c2)
 - [References](#references)
-- [Appendix D. Reasons behind the steps](#appendix-d)
-    - [D1. What the z calibration does](#d1)
-    - [D2. Measuring or checking A1](#d2)
-    - [D3. Limits on A0](#d3)
-    - [D4. The focus scan](#d4)
-    - [D5. Sample thickness and mounting](#d5)
-    - [D6. Working out the defocus afterwards](#d6)
-    - [D7. Evidence that Δz is not updated with energy](#d7)
-- [Appendix E. Evidence for the camera orientation](#appendix-e)
-- [Appendix F. Reconstruction with PyNX and pyPIE](#appendix-f)
+- [Appendix D. Evidence for the camera orientation](#appendix-d)
+- [Appendix E. Reconstruction with PyNX and pyPIE](#appendix-e)
 
 ## <a id="scope"></a>Scope and conventions
 
 This guide is for experienced STXM operators who use pySTXM on the ambient STXM.
 
-It has three parts and three appendices:
+It has three parts and two appendices:
 
 - **Part A** defines the coordinate systems of the microscope, the scan and the detectors.
 - **Part B** is an operating guide.
 - **Part C** describes the data file and recommends changes to pySTXM.
-- **Appendix D** gives the reasons behind the steps in Part B.
-- **Appendix E** gives the evidence for the camera orientation, and tests that would confirm it.
-- **Appendix F** covers reconstruction with PyNX and pyPIE.
+- **Appendix D** gives the evidence for the camera orientation, and tests that would confirm it.
+- **Appendix E** covers reconstruction with PyNX and pyPIE.
 
 The guide complements the CLS short operating manual (2026-06-08) [1], which lists the operating sequence, and replaces the `STXM_Control` content from the 2011 SM beamline manual [2]. The formulas come from the pySTXM source code [3–6] and are checked against scans recorded on 2026-11-04 (session SM-261104) [9].
 
@@ -58,7 +49,6 @@ The guide complements the CLS short operating manual (2026-06-08) [1], which lis
 <p class="admonition-title"><mark><strong>NOTE – THIS GUIDE MAY CONTAIN ERRORS. EACH USER IS RESPONSIBLE FOR THEIR OWN USE AND ABUSE</strong></mark></p>
 
 </div>
-
 
 # <a id="part-a"></a>Part A. Microscope Coordinate systems
 
@@ -156,15 +146,15 @@ The last frame of a line MIGHT mix the pattern at the end of that line with the 
 
 **Orientation of the stored frame.** Row 0 is at the top of the stored TIFF. Seen looking downstream, the stored frame is transposed (rows and columns swapped) and turned through 180° (Figure 4). Table 4 gives the camera axes in terms of the stage axes.
 
-Table 4. Camera frame axes, looking downstream. E1–E5 refer to the entries in Appendix E (Table 10), which give the evidence, its uncertainty and the test that would settle each.
+Table 4. Camera frame axes, looking downstream. D1–D5 refer to the entries in Appendix D (Table 10), which give the evidence, its uncertainty and the test that would settle each.
 
 | Stored frame | Looking downstream | Status |
 |---|---|---|
-| Row index ↔ stage x; column index ↔ stage y | Rows and columns swapped relative to the stage | Firm, inferred (E1) |
-| Row index increasing (down the stored image) | Towards −x | Inferred; needs confirmation (E2, E3) |
-| Column index increasing | Towards +y | Inferred, uncertain; needs confirmation (E2, E3) |
+| Row index ↔ stage x; column index ↔ stage y | Rows and columns swapped relative to the stage | Firm, inferred (D1) |
+| Row index increasing (down the stored image) | Towards −x | Inferred; needs confirmation (D2, D3) |
+| Column index increasing | Towards +y | Inferred, uncertain; needs confirmation (D2, D3) |
 | Pixel (0, 0) | The +x, −y corner | Follows from the two rows above |
-| Tilt of the camera rows relative to stage x | Not known | Open (E5) |
+| Tilt of the camera rows relative to stage x | Not known | Open (D5) |
 
 ![Figure 4. Camera frame as stored and looking downstream](media/figure4-camera-frames.png)
 
@@ -173,11 +163,11 @@ Figure 4. One camera frame (a) as stored, row 0 at the top; (b) looking downstre
 <div class="admonition warning" markdown>
 <p class="admonition-title"><mark><strong>NOTE – These camera axes are not validated</strong></mark></p>
 
-We're confident that the camera rows follow stage x and camera columns follow stage y. However, any mirroring or rotation needs to eb clarified. Appendix E reviews the evidence from one scale - perhaps explicitly from the camera mounting. **Why is this important** (Figure 5) - any scan or camera flip for processing should be physically defined, not managed by arbirary manipulation.
+We're confident that the camera rows follow stage x and camera columns follow stage y. However, any mirroring or rotation needs to eb clarified. Appendix D reviews the evidence from one scale - perhaps explicitly from the camera mounting. **Why is this important** (Figure 5) - any scan or camera flip for processing should be physically defined, not managed by arbirary manipulation.
 
 </div>
 
-**Scan and camera together.** A reconstruction places each camera frame at its scan position (section A4), so the scan and the camera must be described in the same frame of reference: the sample, looking downstream (Figure 5). Each edge of the sample scatters light into a streak at right angles to the edge, so the streaks in neighbouring frames link the camera axes to the stage axes. Appendix F shows what a reconstruction gives when the two do not agree (Figure F2).
+**Scan and camera together.** A reconstruction places each camera frame at its scan position (section A4), so the scan and the camera must be described in the same frame of reference: the sample, looking downstream (Figure 5). Each edge of the sample scatters light into a streak at right angles to the edge, so the streaks in neighbouring frames link the camera axes to the stage axes. Appendix E shows what a reconstruction gives when the two do not agree (Figure E2).
 
 ![Figure 5. Scan positions and camera frames, looking downstream](media/figure5-scan-camera.png)
 
@@ -186,7 +176,7 @@ Figure 5. Scan positions and camera frames, both looking downstream. (a) Probe p
 <div class="admonition warning" markdown>
 <p class="admonition-title"><mark><strong>NOTE – Confirming the orientation</strong></mark></p>
 
-Table 4 rests on reconstructions of one scan (Appendix E). The camera mounting and a shadow test with the stage, described at the end of Appendix E, would confirm it without a reconstruction.
+Table 4 rests on reconstructions of one scan (Appendix D). The camera mounting and a shadow test with the stage, described at the end of Appendix D, would confirm it without a reconstruction.
 
 </div>
 
@@ -328,6 +318,16 @@ When defocus is not requested, Δz = 0 and this equation reduces to Eq. (9). pyS
 | Focus mode | `zp_focus_mode` | OSA (0) or SAMPLE (1) | Scan type |
 | FL change with energy | checkbox | Recompute Z<sub>ZP</sub> whenever the energy changes | User |
 
+**What the z calibration does.** At E<sub>cal</sub>, the focus is at the OSA plane, even if the value of A1 is wrong, to within the accuracy of finding the sharpest edge. At other energies, pySTXM uses A1 to work out how far to move the zone plate. If A1 is wrong, the focus drifts from its expected position as the energy changes, and the sample goes out of focus. The error is (A1,true − A1) × (E − E<sub>cal</sub>), where a positive value is downstream. It is zero at E<sub>cal</sub> and grows with the distance in energy from it. If the sample has since been refocused at another energy, use that energy in place of E<sub>cal</sub>.
+
+**The focus scan.** pySTXM steps the zone plate through a range of Z<sub>ZP</sub> while scanning a line across the sample, producing an image of position against Z<sub>ZP</sub>. The user adjusts the cursor to mark the sharpest point, Z<sub>best</sub>. pySTXM then computes the focus offset relative to the calculated in-focus position [3, 5]:
+
+$$
+\delta = Z_\mathrm{best} - \left[-\left(FL - (A_0 + \Delta A_0)\right)\right] \qquad (11)
+$$
+
+A negative δ means the zone plate had to move upstream, so the sample lies upstream of the focal plane. This calculation ignores Δz and z<sub>adj</sub>, so run focus scans with the defocus spot size set to zero. (Here δ is the focus offset, not the spot size of Eq. 3.)
+
 # <a id="part-b"></a>Part B. Operating guide
 
 <div class="admonition warning" markdown>
@@ -336,7 +336,6 @@ When defocus is not requested, Δz = 0 and this equation reduces to Eq. (9). pyS
 This guide has been adapted from a number of courses and may not reflect best operating procedures for the ambient STXM with the pySTXM software. Use with caution!
 
 </div>
-
 
 ## <a id="b1"></a>B1. Start-of-shift checks
 
@@ -365,7 +364,15 @@ An OSA focus scan sets the zone plate Z position relative to the OSA plane. With
 
 ## <a id="b3"></a>B3. Choose A0
 
-Choose A0 as about 80–90% of A0max (Eq. 5) at the lowest energy you will use. Appendix D3 explains the limits and gives an example.
+Choose A0 as about 80–90% of A0max (Eq. 5) at the lowest energy you will use.
+
+**Limits on A0.**
+
+- **Upper: OSA clipping.** Above A0max the first-order cone is wider than the pinhole at the OSA plane, and the OSA clips it. A0max scales with E, so the lowest energy sets the limit. The 2026 manual [1] asks for 80–90% of A0max; the 2011 manual [2] asked for a value within about 100 µm of A0max.
+- **Lower: working distance.** A0 is the OSA-to-sample distance once focused. Too small a value brings the sample frame towards the OSA. pySTXM refuses A0 below 100 µm [3].
+- **Zone plate clearance.** The zone plate-to-OSA gap is FL − A0 − ΔA0 (plus Δz when defocused). It is smallest at the lowest energy, so check it before stepping down in energy with A0 unchanged.
+
+**Example.** For the example configuration, A0max ≈ 1.2 × E (µm, with E in eV). At 410 eV with the example zone plate and a 60 µm OSA, A0max is 497.6 µm (Table 2), so A0 = 440 µm (0.88 × A0max) is a good choice if 410 eV is the lowest energy. The zone plate then sits FL − A0 = 1550.4 µm upstream of the OSA. Increasing A0 moves the zone plate downstream by the same amount, and Set Focus to Cursor then moves Coarse Z by that amount to refocus.
 
 **Steps.**
 
@@ -379,7 +386,7 @@ Choose A0 as about 80–90% of A0max (Eq. 5) at the lowest energy you will use. 
 
 A sample focus scan measures how far the sample is from the focal plane; the three Set buttons (Table 7) then remove that offset by moving either the sample or the focus.
 
-**Table 7.** The three focus buttons after a sample focus scan. δ is the focus offset found by the scan (Appendix D4).
+**Table 7.** The three focus buttons after a sample focus scan. δ is the focus offset found by the scan (Eq. 11, section A6).
 
 | Button | Use when | What moves | Settings changed | Result |
 |---|---|---|---|---|
@@ -394,6 +401,13 @@ Set Focus to Cursor always leaves the sample in focus. Set A0 and Set Delta A0 d
 - **Set Focus to Cursor** moves the sample by −δ: if δ is positive, the sample moves towards the OSA, so check the clearance first. Coarse Z is a coarse stage, so the move may shift the field of view slightly; re-centre afterwards.
 - **Set A0 to Cursor** keeps the field of view, because only the zone plate moves. A large positive correction can push A0 past A0max and bring the zone plate closer to the OSA.
 - **Set Delta A0 to Cursor** is cleared whenever A0 is set. It is not recorded, so it cannot be separated from A0 afterwards.
+
+**Sample thickness and mounting.**
+
+- **Depth of focus.** For the example zone plate it is 0.8 µm at 410 eV (Eq. 4) and 1.2 µm at 600 eV (Table 5). In a sample thicker than this only one depth is sharp, so focus on the layer or feature of interest.
+- **Membrane versus frame.** Si₃N₄ membranes (tens to a few hundred nm) barely move the focal plane. Which face of the window frame the sample sits on matters far more: the frame is a few hundred µm thick, and the in-focus Coarse Z shifts by that much. This is why windows and TEM grids have different starting offsets (step 2).
+- **Changing samples.** After moving to a sample on a different mount or window, refocus with Set Focus to Cursor so A0 keeps its chosen value. Expect Coarse Z to change by up to the frame thickness.
+- **Height variations within one sample.** For tilt, wrinkled membranes or thick particles, correct locally with Set Delta A0 to Cursor, and reset ΔA0 before moving to another region.
 
 **Steps.**
 
@@ -417,7 +431,11 @@ With "FL change with energy" enabled, both an energy change and a defocus settin
 
 **Defocus.** Setting a spot size s moves the zone plate upstream by Δz (Eq. 6). The focus then lies Δz upstream of the sample, and the sample sees an annulus of outer diameter s and inner diameter s × CsD / D (0.40 s for the example zone plate).
 
-**Spot size and energy.** pySTXM calculates Δz once, when the spot size is entered, from the energy at that moment [3]. If the energy then changes, Δz stays the same and the spot size changes in proportion to 1/E. From 380 to 420 eV it shrinks by about 10%. Appendix D7 gives the evidence. For a single scan, enter the spot size after setting the energy. For a stack, the spot size at energy E is s × E<sub>s</sub> / E, where E<sub>s</sub> is the energy at which s was entered; use that value in the reconstruction.
+**Spot size and energy.** pySTXM calculates Δz once, when the spot size is entered, from the energy at that moment [3]. If the energy then changes, Δz stays the same and the spot size changes in proportion to 1/E. From 380 to 420 eV it shrinks by about 10%. For a single scan, enter the spot size after setting the energy. For a stack, the spot size at energy E is s × E<sub>s</sub> / E, where E<sub>s</sub> is the energy at which s was entered; use that value in the reconstruction.
+
+**Note – Overlap changes across a stack**: Because pySTXM fixes Δz when the spot size is entered, the spot shrinks as the energy increases while the step size stays the same, so the overlap falls. With overlap o<sub>s</sub> set at energy E<sub>s</sub>, the linear overlap (1 − step / spot diameter) at energy E is: o(E) = 1 − (1 − o<sub>s</sub>) × E / E<sub>s</sub>
+
+Example: Consider an N 1s stack from 390 to 430 eV with a 1 µm spot and 85% overlap (e.g. 0.15 micron steps) with Δz defined at 390 eV. The spot shrinks to 0.91 µm and the overlap falls to 83.5% by 430 eV. Over a near-edge stack the change is small; over a wider range it is not: the overlap falls from 85% to 80% when the energy rises by a third. To keep at least the chosen overlap throughout, enter the spot size at the highest energy of the stack.
 
 Table 8. Defocus Δz (Eq. 6) for three spot sizes and three energies, for the example zone plate (Δr = 25 nm). Δz depends on Δr, but not on D or CsD.
 
@@ -431,19 +449,19 @@ The distances in Table 8 are 10–25 times the depth of focus of the example zon
 
 **Steps (2026 manual [1]).**
 
-1. Focus the sample with the spot size set to 0 (section B4).
+1. Focus the sample with the defocus set to 0 (section B4).
 2. Move Detector X to about −83000 µm so the beam reaches the camera, and centre the zone plate pattern on the sensor.
 3. In the scan tab, choose point-by-point mode and set the defocus spot size (100 nm to 6 µm) with the beamline already at the scan energy.
-4. Set the step size to about 20% of the spot size so neighbouring illuminated areas overlap.
-5. Set the dwell time to the camera exposure plus about 10 ms.
-6. Check that the camera is recording before you start the scan.
+4. Set the step size to about 20% of the spot size so neighbouring illuminated areas overlap adequately (>80%).
+5. Set the pySTXM dwell time to the camera exposure plus about 10 ms. [A camera dwell time of 300 ms is known to work, but faster times shoudl work]
+6. Check that the camera is recording before you start the scan. [Note - missing detail]
 7. After the scan, record a dark/background stack with the shutter closed.
-8. Compare the number of frames with the number of points, and check the last frame of each line (section A4).
-9. Complete the record sheet (section B7).
+8. Compare the number of frames with the number of points, and check the last frame of each line (section A4). [Pending]
+9. Log all undocumented detailed in the logbook (section B7).
 
-## <a id="b7"></a>B7. Record by hand
+## <a id="b7"></a>B7. Hand Documentation Requirements
 
-None of these are in the HDF5 file, and the camera TIFF files carry no metadata:
+None of these varialbes are in the HDF5 file, and the camera TIFF files carry no metadata:
 
 - ☐ Defocus spot size s for each ptychography scan
 - ☐ A0 (and ΔA0, if Set Delta A0 to Cursor was used)
@@ -460,7 +478,7 @@ None of these are in the HDF5 file, and the camera TIFF files carry no metadata:
 
 ## <a id="c1"></a>C1. What the HDF5 file contains
 
-Table 9 lists what is saved.[^1] The most serious omission is the defocus, because it sets the probe that a ptychographic reconstruction starts from.
+Table 9 lists what data is saved in the HDF5 files written by pyStxm 0.2.24 (the version recorded in the `pystxm_version` attribute of each file; the source was read at commit c00fd9f [3]). The most serious omission is the defocus, because it sets the probe that a ptychographic reconstruction starts from.
 
 Table 9. Values needed to interpret a scan.
 
@@ -474,7 +492,7 @@ Table 9. Values needed to interpret a scan.
 | FL | Not saved | A1 × E |
 | A0 + ΔA0 | Not saved | FL + Z<sub>ZP</sub> of an in-focus scan |
 | A0 and ΔA0 separately | Not saved | Cannot be recovered |
-| Defocus (s, Δz) | Not saved | Record by hand, or see Appendix D6 |
+| Defocus (s, Δz) | Not saved | Record by hand |
 | OSA diameter, z<sub>adj</sub> | Not saved | Record by hand |
 | Sample-to-camera distance, camera settings | Not saved | Record by hand |
 | Camera frames and dark frames | Not saved (separate TIFF files) | Record which files belong to the scan |
@@ -491,35 +509,54 @@ pySTXM does not compare setpoints with readbacks for the z stages or the energy.
 - In a stack the fine stages return to the start for each energy and repeat the same grid. The readback and the zone plate Z are taken only once, for the first energy.
 - The camera frames carry no positions; frame n is matched to a point only by trigger order.
 
-**Consequences of not recording positions, most important first.**
+**Consequences of not recording positions - NEEDS REVIEW / may be out of date.**
 
-- **Frame-to-position assignment.** One missed or extra camera trigger shifts every later frame by a whole step. Position refinement cannot recover from this, nothing in the files shows it, and the rest of the reconstruction is corrupted.
-- **Positions within a scan.** The reconstruction depends on where each point lies relative to the others. Errors blur the image, add grid artifacts and lower the resolution. An error in step size or grid angle also makes lengths wrong. The fine stages are held in position by feedback from the interferometer, so the positions should be good, but without a record this cannot be checked. PyNX can correct small random errors. pyPIE cannot, so its result is only as good as the commanded grid.
-- **Registration between energies.** Sample drift between energies is not recorded, so the images must be aligned from the data alone. Residual misalignment mixes the spectra of neighbouring materials and gives false chemical contrast at edges. Alignment is weakest across absorption edges, where the contrast can reverse, and on samples with few features.
-- **Position between scans and sessions.** Tomography, mosaics, returning to a region and correlation with other microscopes need absolute positions, which cannot be fully recovered afterwards. For a single image, an absolute offset moves the image and changes nothing else.
-- **Reporting.** Position accuracy cannot be stated in a publication or checked against refined positions.
+- **Frame-to-position assignment.** One missed or extra camera trigger shifts every later frame by a whole step. Position refinement cannot recover from this error, and there is nothing in the files to show that this has occurred. The rest of the reconstruction is corrupted.
+- **Positions within a scan.** The reconstruction depends on where each point lies relative to the others. Errors blur the image, add grid artifacts and lower the spatial resolution. An error in step size or grid angle also makes lengths wrong. The fine stages are held in position by feedback from the interferometer, so the positions should be good, but without a record this cannot be verified. PyNX can correct small random errors. pyPIE cannot, so its result is only as good as the commanded grid.
+- **Registration between energies.** Sample drift between energies is not recorded, so the images must be aligned from the data alone. A better starting point to correcting sample drift could be provded if position data was recorded for every ptychography image in a stack.
+- **Position between scans and sessions.** Tomography, mosaics, returning to a region and correlation with other microscopes need absolute positions, which cannot be fully recovered afterwards. 
 
-## <a id="c2"></a>C2. Software recommendations for pySTXM
+## <a id="c2"></a>C2. Software and hardware recommendations for pySTXM
 
-Items 1–5 matter most. The scientific consequence follows each item. Most of the values already exist in pySTXM or EPICS and only need adding to the HDF5 file.
+<div class="admonition note" markdown>
+<p class="admonition-title"><mark><strong>NOTE – A draft, offered in support</strong></mark></p>
 
-1. **Highest priority**: save the defocus spot size s and the resulting Δz (`DNM_BEAM_DEFOCUS`) in the HDF5 file. Without it, the probe size and propagation distance for the reconstruction are unknown, and a wrong starting probe slows or prevents convergence.
-2. **Second highest priority**: save A0 and ΔA0 (`DNM_A0`, `DNM_DELTA_A0`) for every scan in the HDF5 file. Without them, the defocus cannot be checked from Z<sub>ZP</sub>, and OSA clipping of the cone cannot be detected.
-3. Save the camera frame number, a trigger count or a timestamp at every point, so that the frame-to-position mapping can be checked. Without it, a missed or extra trigger silently assigns every later frame to the wrong position.
-4. Save the sample position (`DNM_SAMPLE_X`, `DNM_SAMPLE_Y`) at every point. This gives the reconstruction its actual starting grid, and lets refined positions be checked.
-5. Recalculate Δz whenever the energy changes. At present the spot size, and so the probe, changes through an energy stack, which can appear as false spectral features.
-6. Save the position error (readback minus commanded position) at each trigger. This bounds the position error in every diffraction pattern.
-7. Save the tabulated A1 for the zone plate in use. The zone plate name, D, CsD and Δr are already in `instrument/zoneplate` (with generic length units), but A1, which sets the focal length, is not. An error in A1 shifts the focus progressively with energy and cannot be detected from the file.
-8. Save the OSA diameter and A0max. With A0 and ΔA0 (item 2), they show whether the OSA clipped the first-order cone, which changes the probe.
-9. Save z<sub>adj</sub> (`zpz_adjust`) and the focus mode (OSA or sample). An unrecorded z<sub>adj</sub> shifts the focus without a trace.
-10. Save the date, energy and zone plate offset of the last OSA focus calibration. The calibration sets the z zero; without it, a calibration drift cannot be told apart from a change in the sample.
-11. Save the pySTXM git commit hash with the version string. The `pystxm_version` attribute gives only the release and branch (for example pyStxm 0.2.24, master); the commit field (`APP.COMMIT`) exists but is commented out of the version line in `stxmMain.py`. Without it, a result cannot be tied to the exact code that placed the optics and wrote the file.
-12. For energy stacks, save Z<sub>ZP</sub> and Δz at every energy, not only the first. The focus and probe size can then be verified at each energy; an error here changes the probe across the stack and appears as false spectral features.
-13. For ptychography scans, save the sample-to-camera distance and the camera settings, and link the camera image and dark files to the scan. The sample-to-camera distance sets the reconstruction pixel size, and so every length in the image; linked dark files let the background subtraction be checked.
-14. Take the start/end device readout for every image of a stack, not only the first energy. Drift between energies is then measured rather than inferred from image registration.
-15. Fix or remove `instrument/dnm_sample_x/y`: they are the commanded grid, with Y in the wrong order, and software that reads them as measured positions uses wrong values.
-16. Make Set A0 to Cursor and Set Delta A0 to Cursor take an existing ΔA0 into account [5]. At present, the focus is then wrong by the old ΔA0.
-17. Mark or prevent the frame taken at each row change. The last frame of a line can mix two positions (section A4), which corrupts a reconstruction that uses it.
+These recommendations are a draft. They are based on the pySTXM source available on the public GitHub repository (commit c00fd9f1, November 2026 [3]); the code in use at the beamline may differ, and some of these points may already have been addressed.  Some of the proposed solutions may be unworkable as suggested.
+
+</div>
+
+The recommendations are in two groups: changes to how pySTXM works (A), and values to save in the HDF5 file (B). Within each group they are in order of priority, and the scientific consequence follows each item. Most of the values in group B already exist in pySTXM or EPICS and only need adding to the file.
+
+**A. Software changes**
+
+1. **Full hand-shaking between pySTXM and the camera software, so that pySTXM runs the camera.** pySTXM must set up the triggering, the dwell (exposure) and all camera settings, and confirm each frame. It must be flexible enough to allow speed-up options, such as cropping the sensor read-out to reduce data transfer. At present the camera is run separately (Mosaic), so the camera settings are not recorded with the scan, missed or extra triggers go undetected, and the frame-to-position mapping cannot be checked.
+2. Identify and fix the problem with the frame taken at each row change. The last frame of a line can mix two positions (section A4), which corrupts a reconstruction that uses it.
+3. Check whether Set A0 to Cursor and Set Delta A0 to Cursor take an existing ΔA0 into account. In the public source [5] they appear not to, so if ΔA0 was not zero before the focus scan, the focus ends up off by the old ΔA0. This may be a bug, or intended behaviour that should be documented; until it is settled, reset ΔA0 before a focus scan (section B4).
+4. Offer two options for the defocus in an energy stack: keep Δz fixed (the present behaviour), or keep the spot size constant by recalculating Δz at each energy; record which was used. With Δz fixed, the spot size, and with it the overlap, changes through a stack (section B6).
+
+**B. Values to save in the HDF5 file**
+
+*In every file*
+
+5. Whenever a defocus is set, the defocus spot size s and the resulting Δz (`DNM_BEAM_DEFOCUS`). Without them, the probe size cannot be known from the file.
+6. A0 and ΔA0 (`DNM_A0`, `DNM_DELTA_A0`) for every scan. Without them, the defocus cannot be checked independently from Z<sub>ZP</sub>, and OSA clipping of the cone cannot be detected.
+7. The measured sample position (readback of `DNM_SAMPLE_X`, `DNM_SAMPLE_Y`), for every point. The file holds the commanded grid and one readback taken before the scan (section C1); the measured positions give the actual grid, and the difference from the commanded grid gives the position error.
+8. z<sub>adj</sub> (`zpz_adjust`) and the focus mode (OSA or sample). An unrecorded z<sub>adj</sub> shifts the focus without a trace.
+9. The pySTXM git commit hash with the version string. The `pystxm_version` attribute gives only the release and branch (for example pyStxm 0.2.24, master); the commit field (`APP.COMMIT`) exists but is commented out of the version line in `stxmMain.py`. Without it, a result cannot be tied to the exact code that placed the optics and wrote the file.
+
+*Ptychography scans*
+
+10. The defocus spot size s and Δz (item 5). These are essential, because they set the starting probe for the reconstruction; a wrong starting probe slows or prevents convergence.
+11. The camera frame number, a trigger count or a timestamp at every point, so that the frame-to-position mapping can be checked. Without it, a missed or extra trigger silently assigns every later frame to the wrong position.
+
+*Energy stacks*
+
+12. Z<sub>ZP</sub> and Δz at every energy, not only the first, so that the focus and the probe size can be checked at each energy.
+13. The start/end device readout of the energy of every image of a stack, not only the first energy. 
+
+*Set-up values now written down by hand (section B7)*
+
+14. The tabulated A1 of the zone plate in use, the OSA diameter and A0max, the sample-to-camera distance and the camera settings (exposure, gain mode, binning, crop), with links from the scan to its camera image and dark files. Together they let the probe, OSA clipping and the reconstruction pixel size be checked from the file alone. Until pySTXM controls the camera (item 1), these have to be written down; once it does, it should save the camera settings with every scan.
 
 # <a id="references"></a>References
 
@@ -539,69 +576,20 @@ Bracketed numbers in the text, such as [1], refer to this list. Links to the pyS
 12. PyNX documentation, pynx-ptycho-cxi script, <https://pynx.esrf.fr/en/latest/scripts/pynx-ptycho-cxi.html> (read 2026-11-23)
 13. Ambient STXM coordinate map (2026-11-13) and its notes, `README.txt` and `bgsub/pypie_notes.txt` in `2611-SiN-standard-ptycho/A261104131_pySTXM2PyNX`. No public URL; to be folded into this guide. The stage directions are from the STXM manual, Fig. B2
 
-# <a id="appendix-d"></a>Appendix D. Reasons behind the steps
+# <a id="appendix-d"></a>Appendix D. Evidence for the camera orientation
 
-## <a id="d1"></a>D1. What the z calibration does
+The evidence so far comes from one scan (A261104131, 500 eV) across the curved edge of a SiN membrane [13]. PyNX reconstructed it (Appendix E) in all eight orientations a frame can have: four rotations, each with or without a mirror. LLK is the misfit reported by PyNX; lower is better.
 
-**At E<sub>cal</sub>, the focus** is at the OSA plane, even if the value of A1 is wrong, to within the accuracy of finding the sharpest edge. At other energies, pySTXM uses A1 to work out how far to move the zone plate. If A1 is wrong, the focus drifts from its expected position as the energy changes, and the sample goes out of focus. The error is (A1,true − A1) × (E − E<sub>cal</sub>), where a positive value is downstream. It is zero at E<sub>cal</sub> and grows with the distance in energy from it. If the sample has since been refocused at another energy, use that energy in place of E<sub>cal</sub>.
-
-## <a id="d2"></a>D2. Measuring or checking A1
-
-Keep the sample still, and measure where the zone plate has to be to focus it at several energies. Because the focal length is A1 × E, the in-focus zone plate position plotted against energy is a straight line with slope −A1. Compare this with the A1 that pySTXM is using.
-
-Use at least three energies spread as widely as practical, with the same sharp feature at each. Run a sample focus scan at each energy and read the in-focus Z<sub>ZP</sub> from the cursor. Do not press Set Focus to Cursor between scans, because it moves the sample, and do not repeat the OSA focus calibration, because it redefines the zone plate axis. A1 measured this way depends on the beamline energy calibration.
-
-## <a id="d3"></a>D3. Limits on A0
-
-For the example configuration, A0max ≈ 1.2 × E (µm, with E in eV).
-
-- **Upper: OSA clipping.** Above A0max the first-order cone is wider than the pinhole at the OSA plane, and the OSA clips it. A0max scales with E, so the lowest energy sets the limit. The 2026 manual [1] asks for 80–90% of A0max; the 2011 manual [2] asked for a value within about 100 µm of A0max.
-- **Lower: working distance.** A0 is the OSA-to-sample distance once focused. Too small a value brings the sample frame towards the OSA. pySTXM refuses A0 below 100 µm [3].
-- **Zone plate clearance.** The zone plate-to-OSA gap is FL − A0 − ΔA0 (plus Δz when defocused). It is smallest at the lowest energy, so check it before stepping down in energy with A0 unchanged.
-
-**Example.** At 410 eV with the example zone plate and a 60 µm OSA, A0max is 497.6 µm (Table 2), so A0 = 440 µm (0.88 × A0max) is a good choice if 410 eV is the lowest energy. The zone plate then sits FL − A0 = 1550.4 µm upstream of the OSA. Increasing A0 moves the zone plate downstream by the same amount, and Set Focus to Cursor then moves Coarse Z by that amount to refocus.
-
-## <a id="d4"></a>D4. The focus scan
-
-pySTXM steps the zone plate through a range of Z<sub>ZP</sub> while scanning a line across the sample, producing an image of position against Z<sub>ZP</sub>. The user adjusts the cursor to mark the sharpest point, Z<sub>best</sub>. pySTXM then computes the focus offset relative to the calculated in-focus position [3, 5]:
-
-$$
-\delta = Z_\mathrm{best} - \left[-\left(FL - (A_0 + \Delta A_0)\right)\right] \qquad (11)
-$$
-
-A negative δ means the zone plate had to move upstream, so the sample lies upstream of the focal plane. This calculation ignores Δz and z<sub>adj</sub>, so run focus scans with the defocus spot size set to zero. (Here δ is the focus offset, not the spot size of Eq. 3.)
-
-## <a id="d5"></a>D5. Sample thickness and mounting
-
-- **Depth of focus.** For the example zone plate it is 0.8 µm at 410 eV (Eq. 4) and 1.2 µm at 600 eV (Table 5). In a sample thicker than this only one depth is sharp, so focus on the layer or feature of interest.
-- **Membrane versus frame.** Si₃N₄ membranes (tens to a few hundred nm) barely move the focal plane. Which face of the window frame the sample sits on matters far more: the frame is a few hundred µm thick, and the in-focus Coarse Z shifts by that much. This is why the manual gives different starting points for windows (A0 + 400 µm) and TEM grids (A0 + 200 µm) [1].
-- **Changing samples.** After moving to a sample on a different mount or window, refocus with Set Focus to Cursor so A0 keeps its chosen value. Expect Coarse Z to change by up to the frame thickness.
-- **Height variations within one sample.** For tilt, wrinkled membranes or thick particles, correct locally with Set Delta A0 to Cursor, and reset ΔA0 before moving to another region.
-
-## <a id="d6"></a>D6. Working out the defocus afterwards
-
-The defocus cannot be worked out from a single HDF5 file. The recorded zone plate position depends on both A0 and Δz, and neither is saved. A scan defocused by Δz gives the same Z<sub>ZP</sub> as an in-focus scan with A0 smaller by Δz. To recover Δz, and thus the spot size, you need an in-focus scan taken with the same A0 (and ΔA0). Comparing the two, after allowing for any energy difference, gives Δz. Without such a scan, the spot size has to come from the logbook.
-
-With the in-focus scan, Δz = (FL + Z<sub>ZP</sub>)in focus − (FL + Z<sub>ZP</sub>)defocused, and s = 1239.8 × Δz / (Δr × E).
-
-## <a id="d7"></a>D7. Evidence that Δz is not updated with energy
-
-Compared with the in-focus scan 136 (410 eV), scans 137 (390 eV) and 138 (380 eV) both have Δz = 8.26 µm, the value for s = 1 µm at 410 eV [9]. If Δz had been updated, it would be 7.86 µm and 7.66 µm. In the source, Δz is set only when the spot size is entered [3].
-
-# <a id="appendix-e"></a>Appendix E. Evidence for the camera orientation
-
-The evidence so far comes from one scan (A261104131, 500 eV) across the curved edge of a SiN membrane [13]. PyNX reconstructed it (Appendix F) in all eight orientations a frame can have: four rotations, each with or without a mirror. LLK is the misfit reported by PyNX; lower is better.
-
-Table 10. What each part of the camera orientation rests on. Entries E1–E5 are cited in Table 4. Only E4 is documented; all others are inferred from reconstructions of one scan and have not been verified at the microscope.
+Table 10. What each part of the camera orientation rests on. Entries D1–D5 are cited in Table 4. Only D4 is documented; all others are inferred from reconstructions of one scan and have not been verified at the microscope.
 
 | | Statement | Evidence | Strength | Test to settle it |
 |---|---|---|---|---|
-| E1 | Stage x follows the camera row index, and stage y the column index | In the four orientations that keep the axes, the reconstructed phase follows the absorption at the edge; in the four that exchange them, it does not. The edge also scatters in a streak whose direction follows the edge. The fit (LLK) mostly agrees, but one orientation that keeps the axes fits worse than all four that exchange them, so LLK alone does not settle this | Firm; inferred, not verified | Camera mounting (below) |
-| E2 | No mirror: row index towards −x and column index towards +y, not one of them reversed | Reversing x alone fits clearly worse (LLK 0.63, against 0.545). Reversing y alone fits only slightly worse (0.58); that difference is smaller than the largest scatter between repeat runs (0.065) | x direction: supported. y direction: marginal. Inferred, not verified | Shadow test (below) |
-| E3 | No 180° rotation: not both directions reversed | The two choices fit equally well. In the one adopted, the membrane retards the phase (by about 0.87 rad), the sign expected from the tabulated constants of Si₃N₄. In the other, the sign is reversed | Rests on the phase sign in one sample; inferred, not verified | Shadow test; camera mounting (below) |
-| E4 | Positions are the stage coordinates | STXM manual, Fig. B2 | Confirmed (documented) | — |
-| E5 | Camera rotation of a few degrees | The streak is at 81°, where about 87° is expected | Open | Camera tilt (below) |
-| E6 | Side of the focus | The fits put the focus 8.5 µm from the sample, on either side. pySTXM places it upstream (section B6) | Open in the data | Side of the focus (below) |
+| D1 | Stage x follows the camera row index, and stage y the column index | In the four orientations that keep the axes, the reconstructed phase follows the absorption at the edge; in the four that exchange them, it does not. The edge also scatters in a streak whose direction follows the edge. The fit (LLK) mostly agrees, but one orientation that keeps the axes fits worse than all four that exchange them, so LLK alone does not settle this | Firm; inferred, not verified | Camera mounting (below) |
+| D2 | No mirror: row index towards −x and column index towards +y, not one of them reversed | Reversing x alone fits clearly worse (LLK 0.63, against 0.545). Reversing y alone fits only slightly worse (0.58); that difference is smaller than the largest scatter between repeat runs (0.065) | x direction: supported. y direction: marginal. Inferred, not verified | Shadow test (below) |
+| D3 | No 180° rotation: not both directions reversed | The two choices fit equally well. In the one adopted, the membrane retards the phase (by about 0.87 rad), the sign expected from the tabulated constants of Si₃N₄. In the other, the sign is reversed | Rests on the phase sign in one sample; inferred, not verified | Shadow test; camera mounting (below) |
+| D4 | Positions are the stage coordinates | STXM manual, Fig. B2 | Confirmed (documented) | — |
+| D5 | Camera rotation of a few degrees | The streak is at 81°, where about 87° is expected | Open | Camera tilt (below) |
+| D6 | Side of the focus | The fits put the focus 8.5 µm from the sample, on either side. pySTXM places it upstream (section B6) | Open in the data | Side of the focus (below) |
 
 **How to settle the open points.** Each test below needs only the camera and the stage, with no reconstruction.
 
@@ -610,21 +598,21 @@ Table 10. What each part of the camera orientation rests on. Entries E1–E5 are
 - **Camera tilt.** In the same test, the direction in which the feature moves for a pure x step gives the angle between the camera rows and stage x.
 - **Side of the focus.** Repeat the shadow test with a larger spot size. If the focus is upstream of the sample, the shadow shrinks as Δz grows. If it is downstream, the shadow grows and its motion reverses.
 
-# <a id="appendix-f"></a>Appendix F. Reconstruction with PyNX and pyPIE
+# <a id="appendix-e"></a>Appendix E. Reconstruction with PyNX and pyPIE
 
 Part A describes the scan and the camera frame looking downstream (sections A4 and A5). This appendix gives what each reconstruction program needs.
 
-**PyNX.** Flip the rows of each raw frame and then transpose it: `raw[::-1, :].T`. This turns the stored frame 90° clockwise (Figure F1). Set the positions to x = +column × step and y = +row × step. Do not use `--detector_orientation`: in PyNX 2026.2b0 only the last of its operations takes effect, so it cannot produce this orientation. Displayed with row 0 at the top, the object has +x right and +y up, as in pySTXM [13]. For a stack of frames, apply the same operation to the last two axes: `raw[:, ::-1, :].transpose(0, 2, 1)`.
+**PyNX.** Flip the rows of each raw frame and then transpose it: `raw[::-1, :].T`. This turns the stored frame 90° clockwise (Figure E1). Set the positions to x = +column × step and y = +row × step. Do not use `--detector_orientation`: in PyNX 2026.2b0 only the last of its operations takes effect, so it cannot produce this orientation. Displayed with row 0 at the top, the object has +x right and +y up, as in pySTXM [13]. For a stack of frames, apply the same operation to the last two axes: `raw[:, ::-1, :].transpose(0, 2, 1)`.
 
-![Figure F1. PyNX input frame](media/figureF1-pynx-frame.png)
+![Figure E1. PyNX input frame](media/figureE1-pynx-frame.png)
 
-Figure F1. The PyNX input frame: the stored frame (Figure 4a) turned 90° clockwise. In Python, `raw[::-1, :].T` reverses the order of the rows, then swaps rows and columns. +qx points right and +qy down; the black square is stored pixel (0, 0).
+Figure E1. The PyNX input frame: the stored frame (Figure 4a) turned 90° clockwise. In Python, `raw[::-1, :].T` reverses the order of the rows, then swaps rows and columns. +qx points right and +qy down; the black square is stored pixel (0, 0).
 
 **pyPIE.** With the Dhyana camera setting, pyPIE rotates the frames itself, so load them as stored. It shows the column centre before the row centre. Use binning 1, because a higher value keeps only the centre of the crop. In the one test so far, the amplitude matched pySTXM but the sign of the phase was reversed [13], so check the phase against a material of known sign.
 
-**Parameters for reconstruction.** Table F1 lists the inputs that pyPIE [10] and PyNX [12] need. pyPIE takes the spot size and calculates Δz from it as in Eq. (6), so enter the spot size at the scan energy; PyNX takes Δz itself. PyNX can refine the scan positions, but its script has no documented input for the central stop. pyPIE has an input for the central stop, but cannot refine positions.
+**Parameters for reconstruction.** Table E1 lists the inputs that pyPIE [10] and PyNX [12] need. pyPIE takes the spot size and calculates Δz from it as in Eq. (6), so enter the spot size at the scan energy; PyNX takes Δz itself. PyNX can refine the scan positions, but its script has no documented input for the central stop. pyPIE has an input for the central stop, but cannot refine positions.
 
-Table F1. Inputs for reconstruction with pyPIE and PyNX (`pynx-ptycho-cxi` script). Units are in brackets.
+Table E1. Inputs for reconstruction with pyPIE and PyNX (`pynx-ptycho-cxi` script). Units are in brackets.
 
 | Quantity | In the HDF5 file | pyPIE [10] | PyNX [12] |
 |---|---|---|---|
@@ -638,10 +626,8 @@ Table F1. Inputs for reconstruction with pyPIE and PyNX (`pynx-ptycho-cxi` scrip
 | Scan positions | Commanded grid only | Step size (µm) and number of points | List of x, y in the data file (m); refine with `position=N` |
 | Dark frames | No (separate TIFF) | Background files | `--dark` |
 
-**What a reconstruction can check.** A reconstruction tests only whether the scan and the camera agree (Figure F2). Flipping only one of them makes the frames disagree with their positions, and the fit is poor. Flipping both the same way fits well but gives a mirror image (expected; not yet tested). Turning the camera 180° also fits well, because a pattern turned 180° is that of the same object with its phase sign reversed; Appendix E uses the expected phase sign of Si₃N₄ to choose between the two.
+**What a reconstruction can check.** A reconstruction tests only whether the scan and the camera agree (Figure E2). Flipping only one of them makes the frames disagree with their positions, and the fit is poor. Flipping both the same way fits well but gives a mirror image (expected; not yet tested). Turning the camera 180° also fits well, because a pattern turned 180° is that of the same object with its phase sign reversed; Appendix D uses the expected phase sign of Si₃N₄ to choose between the two.
 
-![Figure F2. What the reconstruction gives](media/figureF2-reconstruction-outcomes.png)
+![Figure E2. What the reconstruction gives](media/figureE2-reconstruction-outcomes.png)
 
-Figure F2. What the reconstruction gives for each combination of scan direction and camera orientation (schematic, using the object of Figure 5).
-
-[^1]: pyStxm 0.2.24, the version recorded in the `pystxm_version` attribute of the HDF5 file. The source was read at GitHub master, commit c00fd9f of 2026-11-06 [3].
+Figure E2. What the reconstruction gives for each combination of scan direction and camera orientation (schematic, using the object of Figure 5).
