@@ -2,7 +2,7 @@ site_name: Guide to pySTXM on the CLS SM Ambient STXM
 site_description: Coordinate systems, operating guide and recommendations for pySTXM on the CLS SM ambient STXM
 repo_url: https://github.com/urquhart-usask/pySTXM_manual
 edit_uri: edit/main/docs/
-copyright: Stephen Urquhart, University of Saskatchewan
+copyright: '© 2026 Stephen Urquhart. Text and figures: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Code: MIT.'
 
 theme:
   name: material

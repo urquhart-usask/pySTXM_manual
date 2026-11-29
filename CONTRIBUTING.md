@@ -2,6 +2,8 @@
 
 Corrections and additions are welcome, especially from people who run the ambient STXM.
 
+By contributing, you agree that your changes to the guide are licensed under CC BY 4.0 and your changes to the software under the MIT License, the same terms as the rest of the repository (see the README).
+
 ## How to propose a change
 
 1. Make a branch, or use the pencil icon on `docs/index.md` in GitHub (or the edit icon on the website).

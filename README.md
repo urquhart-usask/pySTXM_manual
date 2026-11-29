@@ -71,3 +71,10 @@ python scripts/make_pdf.py pySTXM-guide.pdf
 ## Edit it
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Licence
+
+- **The guide** (text and figures in `docs/`): © 2026 Stephen Urquhart, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Anyone may share and adapt it, for any purpose, provided they credit the author, link the licence and indicate changes. See [LICENSE](LICENSE).
+- **The software** (`scripts/` and `.github/`): MIT License. See [LICENSE-CODE](LICENSE-CODE).
+
+Suggested attribution: Stephen Urquhart, "Guide to pySTXM on the CLS SM Ambient STXM", https://github.com/urquhart-usask/pySTXM_manual, CC BY 4.0.

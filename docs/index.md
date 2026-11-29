@@ -2,6 +2,8 @@
 
 V0.6, November 28, 2026
 
+© 2026 Stephen Urquhart. Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): you may share and adapt this guide for any purpose, provided you give credit and indicate changes.
+
 ## Scope and conventions
 
 This guide is for experienced STXM operators who use pySTXM on the ambient STXM.
@@ -13,6 +15,9 @@ It has three parts:
 - **Part C** recommends changes to pySTXM.
 
 The guide complements the CLS short operating manual (2026-06-08) [1], which lists the operating sequence, and replaces the `STXM_Control` content from the 2011 SM beamline manual [2]. The formulas come from the pySTXM source code [3–6] and are checked against scans recorded on 2026-11-04 (session SM-261104) [9].
+
+**NOTE - THIS GUIDE MAY CONTAIN ERRORS. YOU ARE RESPONSIBLE FOR ITS USE AND ABUSE**
+
 
 # Part A. Microscope Coordinate systems
 
