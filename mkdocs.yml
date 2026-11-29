@@ -11,6 +11,10 @@ theme:
     - content.action.edit
     - search.highlight
 
+# Stamps "Version x.y" in docs/index.md with the commit date and hash at build time
+hooks:
+  - scripts/mkdocs_hooks.py
+
 plugins:
   - search
   # print-site must stay last. It makes print_page/, a print-ready copy of the

@@ -1,18 +1,23 @@
 # Guide to pySTXM on the CLS SM Ambient STXM
 
-V0.6, November 28, 2026
+Version 0.7<!-- build-info -->
 
-© 2026 Stephen Urquhart. Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): you may share and adapt this guide for any purpose, provided you give credit and indicate changes.
+**Acknowledgements.** This guide builds on the work of many people. Jian Wang wrote the CLS ambient STXM and ptychography short operation manual [1]. The authors of the 2011 10ID-1 SM beamline manual [2] documented the earlier STXM_Control operation that this guide replaces. Russ Berg wrote pySTXM [3–6], and the Canadian Light Source maintains its documentation [7]. The microscope, its software and the practice described here are also the work of many others, including CLS beamline and controls staff, past and present, and the users who have run, tested and improved the instrument; any omission from this list is unintended.
+
+**Copyright and licence.** © 2026 Stephen Urquhart. This guide is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): you may share and adapt it for any purpose, provided you give credit and indicate changes. The licence covers this guide's own text and figures; the sources acknowledged above remain the work of their authors. Corrections and additions are welcome from anyone: see [how to contribute](https://github.com/urquhart-usask/pySTXM_manual/blob/main/CONTRIBUTING.md).
 
 ## Scope and conventions
 
 This guide is for experienced STXM operators who use pySTXM on the ambient STXM.
 
-It has three parts:
+It has three parts and three appendices:
 
 - **Part A** defines the coordinate systems of the microscope, the scan and the detectors.
 - **Part B** is an operating guide.
-- **Part C** recommends changes to pySTXM.
+- **Part C** describes the data file and recommends changes to pySTXM.
+- **Appendix D** gives the reasons behind the steps in Part B.
+- **Appendix E** gives the evidence for the camera orientation, and tests that would confirm it.
+- **Appendix F** covers reconstruction with PyNX and pyPIE.
 
 The guide complements the CLS short operating manual (2026-06-08) [1], which lists the operating sequence, and replaces the `STXM_Control` content from the 2011 SM beamline manual [2]. The formulas come from the pySTXM source code [3–6] and are checked against scans recorded on 2026-11-04 (session SM-261104) [9].
 
