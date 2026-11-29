@@ -13,6 +13,22 @@ theme:
     - content.action.edit
     - search.highlight
 
+plugins:
+  - search
+  # print-site must stay last. It joins every page in nav order into one
+  # page (print_page/). Numbering is off because the headings, figures and
+  # tables already carry their own numbers.
+  - print-site:
+      add_to_navigation: true
+      print_page_title: "Whole guide (one page)"
+      add_table_of_contents: true
+      toc_title: "Contents"
+      toc_depth: 2
+      add_cover_page: false
+      enumerate_headings: false
+      enumerate_figures: false
+      add_print_site_banner: false
+
 markdown_extensions:
   - tables
   - footnotes
